@@ -1,0 +1,154 @@
+:root {
+    --top-h: 70px;       /* top bar height: change HERE (login screen uses 90px) */
+    --bottom-h: 90px;    /* bottom bar height: change HERE (login screen uses 90px) */
+    --text-shift: 0px;   /* nudge the text left (negative) or right (positive) to line up with the logo */
+    --dots-speed: 1.5s;  /* time for one full dot cycle: change HERE */
+}
+
+/* Same font rules as the login screen */
+body, * {
+    font-family: "Lucida Console", monospace;
+    letter-spacing: 0.2px;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    background: #3B77BC;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+}
+
+/* ---- BACKGROUND (copied from the login screen) ----
+   Full-screen, the bars sit on top of it, exactly like login. */
+.middle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding-top: var(--top-h);        /* keeps the content centred between the bars */
+    padding-bottom: var(--bottom-h);
+
+    background: radial-gradient(circle at top left,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0) 30%
+    ), #4866C0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---- TOP BAR ---- */
+.top-band {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--top-h);
+    background: #0f3f97;
+    z-index: 999;
+}
+
+.top-band::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg,
+        transparent,
+        #ffffff 35%,
+        #ffffff 65%,
+        transparent);
+}
+
+/* ---- BOTTOM BAR ---- */
+.bottom-band {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--bottom-h);
+    background: #0f3f97;
+    z-index: 998;
+}
+
+.bottom-band::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg,
+        transparent,
+        #e59b17 35%,
+        #e59b17 65%,
+        transparent);
+}
+
+/* ---- LOGO + TEXT ---- */
+.content {
+    margin-left: 12%;            /* pushes the logo slightly right of centre, like XP */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;     /* text starts at the logo's left edge */
+}
+
+.logo {
+    width: 220px;                /* change to resize the logo */
+    height: auto;
+    display: block;
+}
+
+.message {
+    margin-top: 22px;
+    margin-left: var(--text-shift);
+    text-align: left;
+    color: #ffffff;
+    font-size: 1.5rem;           /* same size as "To begin, click your user name" */
+    white-space: nowrap;
+}
+ 
+/* ---- ANIMATED LOADING DOTS ----
+   The dots always take up space (only their opacity changes),
+   so the text never shifts while they animate. */
+.dots span {
+    opacity: 0;
+    animation-duration: var(--dots-speed);
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+}
+
+.dots span:nth-child(1) { animation-name: dot1; }
+.dots span:nth-child(2) { animation-name: dot2; }
+.dots span:nth-child(3) { animation-name: dot3; }
+
+@keyframes dot1 {
+    0%, 19.99%   { opacity: 0; }
+    20%, 89.99%  { opacity: 1; }
+    90%, 100%    { opacity: 0; }
+}
+
+@keyframes dot2 {
+    0%, 39.99%   { opacity: 0; }
+    40%, 89.99%  { opacity: 1; }
+    90%, 100%    { opacity: 0; }
+}
+
+@keyframes dot3 {
+    0%, 59.99%   { opacity: 0; }
+    60%, 89.99%  { opacity: 1; }
+    90%, 100%    { opacity: 0; }
+}

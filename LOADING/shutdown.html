@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows is shutting down...</title>
+    <link rel="stylesheet" href="shutdown.css">
+</head>
+<body>
+
+    <div class="top-band"></div>
+
+    <div class="middle">
+        <div class="content">
+            <img src="../PNG/XP.png" class="logo" alt="Windows XP">
+            <div class="message"><span id="msgText">Windows is shutting down</span><span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+        </div>
+    </div>
+ 
+    <div class="bottom-band"></div>
+
+    <script>
+        const WAIT_MS = 6000;   // splash length in milliseconds: change HERE
+
+        // Opened as shutdown.html?action=restart when Restart was pressed
+        const restarting = new URLSearchParams(window.location.search).get("action") === "restart";
+
+        if (restarting) {
+            document.getElementById("msgText").textContent = "Windows is restarting";
+            document.title = "Windows is restarting...";
+        }
+
+        sessionStorage.removeItem("loggedInUser");
+
+        // Both shutdown and restart end at the boot page
+        setTimeout(function () {
+            window.location.replace("../index.html");
+        }, WAIT_MS);
+    </script>
+
+</body>
+</html>

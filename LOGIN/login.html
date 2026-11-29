@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<script src="../encryption.js"></script>
+<script src="login.js"></script>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>its-luke.com</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+
+<body>
+  <div class="top-bar"></div>
+  <!-- Shared 1px white outline that follows the shape of any icon.
+       radius="1" is the thickness. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="xp-outline" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grow"/>
+      <feFlood flood-color="#ffffff" result="white"/>
+      <feComposite in="white" in2="grow" operator="in" result="ring"/>
+      <feMerge>
+        <feMergeNode in="ring"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </svg>
+  <div class="xp-wrapper">
+    <div class="xp-center">
+
+      <div class="left-side">
+        <img class="logo" src="../PNG/XP.png"
+             alt="Windows XP"
+             style="width:220px; margin-right:-250px; transform:translateY(-10px);" />
+
+        <div style="font-size:1.5rem; transform:translateY(5px); margin-right:50px; white-space:nowrap;">
+          To begin, click your user name
+        </div>
+      </div>
+
+      <div class="right-side">
+
+      
+        <div class="xp-user" data-user="luke">
+          <div class="user-card luke-box">
+            <div class="avatar avatar-luke"></div>
+            <div class="user-info">
+              <div class="name">Luke</div>
+              <div class="password-area">
+                <div class="password-label">Type your password</div>
+                <div class="password-row">
+                  <input type="password" />
+                  <div class="green-btn">&#x27A1;</div>
+                  <div class="help-btn">?</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+       
+        <div class="xp-user" data-user="amina">
+          <div class="user-card amina-box">
+            <div class="other-avatar avatar-amina"></div>
+            <div class="user-info">
+              <div class="name">Amina</div>
+              <div class="password-area">
+                <div class="password-label">Type your password</div>
+                <div class="password-row">
+                  <input type="password" />
+                  <div class="green-btn">&#x27A1;</div>
+                  <div class="help-btn">?</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+       
+        <div class="xp-user" data-user="john">
+          <div class="user-card">
+            <div class="other-avatar avatar-john"></div>
+            <div class="user-info">
+              <div class="name">John</div>
+              <div class="password-area">
+                <div class="password-label">Type your password</div>
+                <div class="password-row">
+                  <input type="password" />
+                  <div class="green-btn">&#x27A1;</div>
+                  <div class="help-btn">?</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="xp-user" data-user="alfie">
+          <div class="user-card">
+            <div class="other-avatar avatar-alfie"></div>
+            <div class="user-info">
+              <div class="name">Alfie</div>
+              <div class="password-area">
+                <div class="password-label">Type your password</div>
+                <div class="password-row">
+                  <input type="password" />
+                  <div class="green-btn">&#x27A1;</div>
+                  <div class="help-btn">?</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+       
+        <div class="xp-user" data-user="callum">
+          <div class="user-card">
+            <div class="other-avatar avatar-callum"></div>
+            <div class="user-info">
+              <div class="name">Callum</div>
+              <div class="password-area">
+                <div class="password-label">Type your password</div>
+                <div class="password-row">
+                  <input type="password" />
+                  <div class="green-btn">&#x27A1;</div>
+                  <div class="help-btn">?</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer-bar">
+            <div class="power">
+        <a href="../LOADING/shutdown.html" class="power-icon" aria-label="Turn off computer"></a>
+        <span class="power-label">Turn off computer</span>
+      </div>
+
+      <div class="help-text" style="text-align:left; margin:0 2rem 0 0;">
+        After you log on, you can add or change accounts.<br/>
+        Just go to your Control Panel and click User Accounts.
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const users = document.querySelectorAll('.xp-user');
+
+    users.forEach(user => {
+      user.addEventListener('click', () => {
+        users.forEach(u => u.classList.remove('active'));
+        user.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    // ---- "Computing" delay for button presses ----
+    const BUTTON_DELAY_MS = 200;      // delay in milliseconds: change HERE
+
+    // hourglass cursor while waiting
+    const busyStyle = document.createElement("style");
+    busyStyle.textContent = "body.is-busy, body.is-busy * { cursor: wait !important; }";
+    document.head.appendChild(busyStyle);
+
+    let busy = false;
+ 
+    function afterDelay(action) {
+        if (busy) return;              // ignore clicks while already waiting
+        busy = true;
+        document.body.classList.add("is-busy");
+        setTimeout(() => {
+            busy = false;
+            document.body.classList.remove("is-busy");
+            action();
+        }, BUTTON_DELAY_MS);
+    }
+
+
+    // ---- Pick a user ----
+    const users = document.querySelectorAll(".xp-user");
+
+    users.forEach(user => {
+        user.addEventListener("click", () => {
+            users.forEach(u => u.classList.remove("active"));
+            user.classList.add("active");
+        });
+    });
+
+
+    // ---- Green arrow: log in (after the delay) ----
+    document.querySelectorAll(".green-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const active = document.querySelector(".xp-user.active");
+            if (!active) return;
+
+            const username = active.dataset.user.toLowerCase();
+
+            afterDelay(() => {
+                sessionStorage.setItem("loggedInUser", username);
+                window.location.href = "../DESKTOP/desktop.html";
+            });
+        });
+    });
+
+
+    // ---- Power icon: shut down (after the delay) ----
+    const powerIcon = document.querySelector(".power-icon");
+
+    if (powerIcon) {
+        powerIcon.addEventListener("click", (e) => {
+            e.preventDefault();                     // stop the link opening instantly
+            const target = powerIcon.href;
+            afterDelay(() => { window.location.href = target; });
+        });
+    }
+
+});
+</script>

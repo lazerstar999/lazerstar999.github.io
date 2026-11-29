@@ -1,0 +1,459 @@
+/* ---- DESKTOP BACKGROUND ---- */
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: "Tahoma", sans-serif;
+    background: url("../PNG/xp_wallpaper.png") center/cover no-repeat fixed;
+}
+
+
+
+/* ---- WINDOWS XP TASKBAR ---- */
+.taskbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 42px;
+
+    background: linear-gradient(
+        to bottom,
+        #245EDC 0%,
+        #1E58C0 40%,
+        #194FA9 60%,
+        #133C82 100%
+    );
+
+    border-top: 1px solid #0B2E6A;
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.4);
+
+    display: flex;
+    align-items: center;
+}
+
+
+
+/* ---- START BUTTON ----
+   The element is now exactly the size of the visible image,
+   so the clickable area no longer extends past it.
+   If the right edge is still off, change ONLY the width value. */
+.start-btn {
+    width: 134px;
+    height: 43px;
+    margin-left: -9px;
+    flex-shrink: 0;
+    background: url("../PNG/start_button.png") left center / 100% 100% no-repeat;
+    cursor: pointer;
+    display: block;
+}
+.start-btn:hover {
+    filter: brightness(1.12);
+}
+
+
+
+/* ---- TASKBAR CENTER ---- */
+.taskbar-center {
+    flex: 1;
+}
+
+
+
+/* ---- SYSTEM TRAY ---- */
+.system-tray {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 0 10px;
+    box-sizing: border-box;
+
+    /* XP tray blue: darker top edge, pale highlight line, bright body, deeper bottom */
+    background: linear-gradient(
+        to bottom,
+        #0c59b9 0%,
+        #139ee9 6%,
+        #18b5f2 10%,
+        #139ee9 14%,
+        #1290e8 20%,
+        #0f8ae5 85%,
+        #0b7bd6 100%
+    );
+
+    /* recessed left edge: dark line outside, light line inside */
+    border-left: 1px solid #1042af;
+    box-shadow: inset 1px 0 0 #18bbff;
+}
+
+.tray-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.tray-arrow {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #0a4a9a;
+
+    background: linear-gradient(#b6d5ff, #7aaef3);
+    box-shadow: inset 0 0 2px rgba(255,255,255,.8),
+                0 1px 2px rgba(0,0,0,.4);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* arrow now points LEFT, like the real "show hidden icons" button */
+.tray-arrow::before {
+    content: "";
+    border-right: 6px solid white;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    margin-right: 2px;
+}
+
+.tray-clock {
+    color: white;
+    font-family: "Tahoma", sans-serif;
+    font-size: 15px;
+    line-height: 1;
+    white-space: nowrap;
+    padding: 0 2px 0 4px;
+    cursor: default;
+    user-select: none;
+}
+
+
+
+/* ---- START MENU ---- */
+.start-menu {
+    position: fixed;
+    bottom: 42px;
+    left: 0;
+
+    width: 410px;
+    height: 520px;
+
+    display: none;
+    justify-content: flex-start;
+
+    box-shadow: 0 0 14px rgba(0,0,0,0.6);
+}
+
+.sm-frame {
+    background: #245edc;
+    border-radius: 6px 6px 0 0;
+    border: 1px solid #0b3c82;
+
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+
+
+/* ---- USER BAR ---- */
+.sm-user-bar {
+    height: 78px;
+    background: linear-gradient(to right, #245edc, #5a8ce9);
+    display: flex;
+    align-items: center;
+    padding: 10px;
+}
+
+.sm-user-pic {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    border: 2px solid white;
+    margin-right: 10px;
+}
+
+.sm-user-name {
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+
+
+/* ---- BODY ---- */
+.sm-body {
+    flex-grow: 1;
+    display: flex;
+    position: relative;
+    height: 100%;
+    padding-bottom: 0;
+}
+
+.sm-body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 3px;
+
+    background: linear-gradient(
+        to right,
+        rgba(255,147,30,0),
+        rgba(255,147,30,0.85),
+        rgba(255,147,30,0)
+    );
+
+    pointer-events: none;
+}
+
+
+
+/* ---- LEFT PANEL ---- */
+.sm-left {
+    width: 50%;
+    background: #ffffff;
+    border-right: 1px solid #8ea4d0;
+
+    display: flex;
+    flex-direction: column;
+    padding: 8px 6px;
+    height: auto;            /* runs all the way down to the footer */
+}
+
+.sm-section-title {
+    font-size: 11px;
+    font-weight: bold;
+    color: #31518a;
+    margin: 4px 4px 2px;
+}
+
+/* Uniform row: same height, same icon slot, text vertically centred
+   inside the highlight box. */
+.sm-app {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    box-sizing: border-box;
+    margin: 0 2px;
+    padding: 0 8px;
+    border: 1px solid transparent;  /* same size hovered or not, so nothing shifts */
+    background: transparent;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sm-app:hover {
+    background: #cbe5fc;
+    border-color: #8db8e5;
+}
+
+.sm-app-icon {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.sm-app span {
+    margin: 0;
+    line-height: 1;
+}
+
+.sm-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #8ea4d0, transparent);
+    margin: 6px 4px;
+}
+
+
+
+.sm-all-programs-static {
+    margin-left: 49px;
+    margin-top: 100px;
+    color: #000000;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+
+
+/* ---- RIGHT PANEL ---- */
+.sm-right {
+    width: 50%;
+    background: linear-gradient(#dfeafe, #b7cff7);
+
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+
+    height: auto;            /* runs all the way down to the footer */
+}
+
+.sm-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sm-link:hover {
+    background: #ffeec2;
+    border-color: #f6b54b;
+}
+
+.sm-link-icon {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.sm-link span {
+    margin: 0;
+    line-height: 1;
+}
+
+.sm-right-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #b0b0b0, transparent);
+    margin: 6px 0;
+}
+
+
+
+/* ---- FOOTER ---- */
+.sm-footer {
+    height: 56px;
+    min-height: 56px;
+    flex-shrink: 0;          /* stops the footer being squashed */
+    box-sizing: border-box;
+    background: linear-gradient(#245edc, #1a4f9e);
+
+    display: flex;
+    align-items: center;     /* vertical centre */
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 0 20px 0 0;
+}
+
+
+
+/* POWER BUTTONS
+   Only the ICON is hoverable/clickable, not the text.
+   Each icon is two layers: a white silhouette of the icon (the outline)
+   behind the icon itself. Both dim and brighten together. */
+.sm-power-btn {
+    --icon-size: 35px;       /* change the icon size HERE */
+
+    background: none;
+    border: none;
+    color: white;
+    font-size: 12px;
+    line-height: 1;
+
+    display: flex;
+    align-items: center;     /* icon and text share the same centre line */
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    height: 100%;
+
+    pointer-events: none;    /* text is not clickable or hoverable */
+    user-select: none;
+}
+
+/* which PNG each button uses */
+.sm-logoff   { --pw-src: url("../PNG/logoff_png.png"); }
+.sm-shutdown { --pw-src: url("../PNG/icon_shutdown_red.png"); }
+ 
+.pw-icon {
+    position: relative;
+    display: block;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    flex-shrink: 0;
+
+    pointer-events: auto;    /* hover/click only on the icon */
+    cursor: pointer;
+
+    filter: brightness(0.85);              /* resting (dimmed) state */
+    transition: filter 0.15s ease;
+}
+
+.pw-icon:hover {
+    filter: brightness(1.10);              /* hover (brighter) state */
+}
+
+.pw-ring,
+.pw-img {
+    position: absolute;
+    display: block;
+}
+
+/* the icon itself */
+.pw-img {
+    inset: 0;
+    background: var(--pw-src) center/contain no-repeat;
+}
+
+/* the outline: a white silhouette of the same PNG, 1px bigger on every side.
+   Change -1px to -2px for a thicker outline. */
+.pw-ring {
+    inset: -1px;
+    background: #ffffff;
+    -webkit-mask: var(--pw-src) center/contain no-repeat;
+    mask: var(--pw-src) center/contain no-repeat;
+}
+
+
+
+/* ----------------------------------------------------
+   ICON TWEAKS
+   Every icon sits in the same 32x32 slot. PNGs with extra
+   transparent padding are scaled visually (this doesn't
+   affect layout or the highlight box). Tweak numbers to taste.
+---------------------------------------------------- */
+
+/* LEFT PANEL ICONS */
+.icon-paint      { transform: scale(1.4); }
+.icon-wordpad    { transform: scale(2.0); }
+
+/* RIGHT PANEL ICONS */
+.icon-mydocs     { transform: scale(1.8); }
+.icon-run        { transform: scale(1.8); }
+.icon-mycomputer { transform: scale(1.1); }
+
+
+
+/*--------WIP BANNER--------*/
+.wip-banner {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+    padding: 10px 20px;
+    font-size: 18px;
+    border-radius: 6px;
+    z-index: 9999;
+    font-family: "Tahoma", sans-serif;
+    backdrop-filter: blur(4px);
+}

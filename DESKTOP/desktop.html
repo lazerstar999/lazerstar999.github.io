@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- WIP, REREMBER TO REMOVE AFTER -->
+    <div class="wip-banner">🚧 Work in Progress V15.6.0 🚧</div>
+<!-- WIP, REREMBER TO REMOVE AFTER -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows XP Desktop</title>
+    <link rel="stylesheet" href="desktop.css">
+    <link rel="stylesheet" href="poweroff-dialog.css">
+</head>
+
+<body>
+
+    <!-- Shared 1px white outline that follows the shape of any icon.
+         radius="1" is the thickness: change it here to change it everywhere on this page. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="xp-outline" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="grow"/>
+            <feFlood flood-color="#ffffff" result="white"/>
+            <feComposite in="white" in2="grow" operator="in" result="ring"/>
+            <feMerge>
+                <feMergeNode in="ring"/>
+                <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+        </filter>
+    </svg>
+
+   
+    <div class="start-menu" id="startMenu">
+        <div class="sm-frame">
+
+            
+            <div class="sm-user-bar">
+                <img id="smUserPic" class="sm-user-pic">
+                <div id="smUserName" class="sm-user-name">User</div>
+            </div>
+
+           
+            <div class="sm-body">
+
+               
+                <div class="sm-left">
+
+                    <div class="sm-section-title">Internet</div>
+                    <button class="sm-app">
+                        <img src="../PNG/icon_ie.png" class="sm-app-icon icon-ie">
+                        <span class="label-ie">Internet Explorer</span>
+                    </button>
+
+                    <div class="sm-section-title">E-mail</div>
+                    <button class="sm-app">
+                        <img src="../PNG/icon_email.png" class="sm-app-icon icon-email">
+                        <span class="label-email">Outlook Express</span>
+                    </button>
+
+                    <div class="sm-divider"></div>
+
+                    <button class="sm-app">
+                        <img src="../PNG/icon_paint.png" class="sm-app-icon icon-paint">
+                        <span class="label-paint">Paint</span>
+                    </button>
+
+                    <button class="sm-app">
+                        <img src="../PNG/icon_wordpad.png" class="sm-app-icon icon-wordpad">
+                        <span class="label-wordpad">WordPad</span>
+                    </button>
+
+                    <div class="sm-left-bottom">
+                        <div class="sm-all-programs-static">
+                            <span class="label-allprograms">All Programs &#9658;</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                
+                <div class="sm-right">
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_mydocs.png" class="sm-link-icon icon-mydocs">
+                        <span class="label-mydocs">My Documents</span>
+                    </button>
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_mypics.png" class="sm-link-icon icon-mypics">
+                        <span class="label-mypics">My Pictures</span>
+                    </button>
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_mymusic.png" class="sm-link-icon icon-mymusic">
+                        <span class="label-mymusic">My Music</span>
+                    </button>
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_mycomputer.png" class="sm-link-icon icon-mycomputer">
+                        <span class="label-mycomputer">My Computer</span>
+                    </button>
+
+                    <div class="sm-right-divider"></div>
+
+                    
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_controlpanel.png" class="sm-link-icon icon-controlpanel">
+                        <span class="label-controlpanel">Control Panel</span>
+                    </button>
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_help.png" class="sm-link-icon icon-help">
+                        <span class="label-help">Help and Support</span>
+                    </button>
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_search.png" class="sm-link-icon icon-search">
+                        <span class="label-search">Search</span>
+                    </button>
+
+                    <button class="sm-link">
+                        <img src="../PNG/icon_run.png" class="sm-link-icon icon-run">
+                        <span class="label-run">Run...</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+            
+            <div class="sm-footer">
+
+                <button class="sm-power-btn sm-logoff" id="logoffBtn">
+                    <span class="pw-icon"><span class="pw-ring"></span><span class="pw-img"></span></span>
+                    <span class="label-logoff">Log Off</span>
+                </button>
+
+                <button class="sm-power-btn sm-shutdown" id="shutdownBtn">
+                    <span class="pw-icon"><span class="pw-ring"></span><span class="pw-img"></span></span>
+                    <span class="label-shutdown">Turn Off Computer</span>
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    
+    <div class="taskbar">
+        <div class="start-btn" id="startBtn"></div>
+        <div class="taskbar-center"></div>
+
+        <div class="system-tray">
+            <button class="tray-arrow"></button>
+            <img src="../PNG/icon_tray_network.png" class="tray-icon">
+            <img src="../PNG/icon_tray_volume.png" class="tray-icon">
+            <div class="tray-clock" id="trayClock"></div>
+        </div>
+    </div>
+
+
+    <!-- ================= LOG OFF WINDOWS DIALOG ================= -->
+    <div class="pd-overlay" id="logoffOverlay">
+        <div class="pd-window" role="dialog" aria-label="Log Off Windows">
+
+            <div class="pd-header">
+                <span class="pd-title">Log Off Windows</span>
+                <img src="../PNG/XPA.png" class="pd-flag" alt="Windows">
+            </div>
+
+            <div class="pd-middle pd-two">
+
+                <!-- Switch User (drawn icon, has its own white border) -->
+                <button class="pd-opt" id="ldSwitchUser">
+                    <svg class="pd-icon-img" viewBox="0 0 48 48" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="swGreen" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#6fcf5f"/>
+                                <stop offset="1" stop-color="#2f9a2a"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="2" y="2" width="44" height="44" rx="6" fill="url(#swGreen)" stroke="#ffffff" stroke-width="2.5"/>
+                        <!-- top arrow, pointing right -->
+                        <line x1="10" y1="19" x2="31" y2="19" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                        <polygon points="29,11 39,19 29,27" fill="#ffffff"/>
+                        <!-- bottom arrow, pointing left -->
+                        <line x1="17" y1="31" x2="38" y2="31" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                        <polygon points="19,23 9,31 19,39" fill="#ffffff"/>
+                    </svg>
+                    <span class="pd-label">Switch User</span>
+                </button>
+
+                <!-- Log Off -->
+                <button class="pd-opt" id="ldLogOff">
+                    <img src="../PNG/logoff_png.png" class="pd-icon-img pd-outlined" alt="">
+                    <span class="pd-label">Log Off</span>
+                </button>
+
+            </div>
+
+            <div class="pd-footer">
+                <button class="pd-cancel" id="ldCancel">Cancel</button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================= TURN OFF COMPUTER DIALOG ================= -->
+    <div class="pd-overlay" id="powerOverlay">
+        <div class="pd-window" role="dialog" aria-label="Turn off computer">
+
+            <div class="pd-header">
+                <span class="pd-title">Turn off computer</span>
+                <img src="../PNG/XPA.png" class="pd-flag" alt="Windows">
+            </div>
+
+            <div class="pd-middle">
+
+                <!-- Stand By (disabled, as in the original) -->
+                <button class="pd-opt" id="pdStandBy" disabled>
+                    <img src="../PNG/icon_shutdown_red.png" class="pd-icon-img pd-outlined" alt="">
+                    <span class="pd-label">Stand By</span>
+                </button>
+
+                <!-- Turn Off -->
+                <button class="pd-opt" id="pdTurnOff">
+                    <img src="../PNG/icon_shutdown_red.png" class="pd-icon-img pd-outlined" alt="">
+                    <span class="pd-label">Turn Off</span>
+                </button>
+
+                <!-- Restart -->
+                <button class="pd-opt" id="pdRestart">
+                    <img src="../PNG/restart.png" class="pd-icon-img pd-outlined" alt="">
+                    <span class="pd-label">Restart</span>
+                </button>
+
+            </div>
+
+            <div class="pd-footer">
+                <button class="pd-cancel" id="pdCancel">Cancel</button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <script>
+       
+        const user = sessionStorage.getItem("loggedInUser") || "User";
+
+        const names = {
+            luke: "Luke",
+            amina: "Amina",
+            john: "John",
+            alfie: "Alfie",
+            callum: "Callum"
+        };
+
+        const pfps = {
+            luke: "../PNG/fish_icon.png",
+            amina: "../PNG/flower_icon.png",
+            john: "../PNG/skull.png",
+            alfie: "../PNG/space.png",
+            callum: "../PNG/chess.png"
+        };
+
+        document.getElementById("smUserName").textContent = names[user] || user;
+        document.getElementById("smUserPic").src = pfps[user] || "../PNG/fish_icon.png";
+
+
+        // ---- "Computing" delay for button presses ----
+        const BUTTON_DELAY_MS = 200;      // delay in milliseconds: change HERE
+
+        // hourglass cursor while waiting
+        const busyStyle = document.createElement("style");
+        busyStyle.textContent = "body.is-busy, body.is-busy * { cursor: wait !important; }";
+        document.head.appendChild(busyStyle);
+
+        let busy = false;
+
+        function afterDelay(action) {
+            if (busy) return;              // ignore clicks while already waiting
+            busy = true;
+            document.body.classList.add("is-busy");
+            setTimeout(() => {
+                busy = false;
+                document.body.classList.remove("is-busy");
+                action();
+            }, BUTTON_DELAY_MS);
+        }
+
+        
+        const startBtn = document.getElementById("startBtn");
+        const startMenu = document.getElementById("startMenu");
+
+        startBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            startMenu.style.display =
+                startMenu.style.display === "flex" ? "none" : "flex";
+        });
+
+        document.addEventListener("click", () => {
+            startMenu.style.display = "none";
+        });
+
+        startMenu.addEventListener("click", (e) => {
+            e.stopPropagation();
+        });
+
+
+        // ---- Log Off Windows dialog ----
+        const LOGOFF_URL = "../LOADING/logoff.html";
+
+        const logoffOverlay = document.getElementById("logoffOverlay");
+
+        function openLogoffDialog() {
+            startMenu.style.display = "none";
+            powerOverlay.style.display = "none";
+            logoffOverlay.style.display = "flex";
+        }
+
+        function closeLogoffDialog() {
+            logoffOverlay.style.display = "none";
+        }
+
+        document.getElementById("logoffBtn").addEventListener("click", () => {
+            afterDelay(openLogoffDialog);
+        });
+
+        // Switch User and Log Off both play the Log Off splash, then land on the login screen
+        document.getElementById("ldSwitchUser").addEventListener("click", () => {
+            afterDelay(() => { window.location.href = LOGOFF_URL; });
+        });
+
+        document.getElementById("ldLogOff").addEventListener("click", () => {
+            afterDelay(() => { window.location.href = LOGOFF_URL; });
+        });
+
+        // Cancel is instant (a dialog that is slow to close feels broken)
+        document.getElementById("ldCancel").addEventListener("click", closeLogoffDialog);
+
+
+        // ---- Turn Off Computer dialog ----
+        const SHUTDOWN_URL = "../LOADING/shutdown.html";
+        const RESTART_URL  = "../LOADING/shutdown.html?action=restart";   // same splash, reads "restarting"
+
+        const powerOverlay = document.getElementById("powerOverlay");
+
+        function openPowerDialog() {
+            startMenu.style.display = "none";
+            logoffOverlay.style.display = "none";
+            powerOverlay.style.display = "flex";
+        }
+
+        function closePowerDialog() {
+            powerOverlay.style.display = "none";
+        }
+
+        document.getElementById("shutdownBtn").addEventListener("click", () => {
+            afterDelay(openPowerDialog);
+        });
+
+        document.getElementById("pdTurnOff").addEventListener("click", () => {
+            afterDelay(() => { window.location.href = SHUTDOWN_URL; });
+        });
+
+        document.getElementById("pdRestart").addEventListener("click", () => {
+            afterDelay(() => { window.location.href = RESTART_URL; });
+        });
+
+        // Cancel is instant
+        document.getElementById("pdCancel").addEventListener("click", closePowerDialog);
+ 
+
+        // ---- Esc closes whichever dialog is open ----
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeLogoffDialog();
+                closePowerDialog();
+            }
+        });
+
+        
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString("en-US", {
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true
+            });
+            document.getElementById("trayClock").textContent = time;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logging off...</title>
+    <link rel="stylesheet" href="logoff.css">
+</head>
+<body>
+
+    <div class="top-band"></div>
+ 
+    <div class="middle">
+        <div class="content">
+            <img src="../PNG/XP.png" class="logo" alt="Windows XP">
+            <div class="message">Logging off<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+        </div>
+    </div>
+
+    <div class="bottom-band"></div>
+
+    <script>
+        const WAIT_MS = 6000;   // splash length in milliseconds: change HERE
+
+        // Clear the session straight away, then go to the login page after the splash
+        sessionStorage.removeItem("loggedInUser");
+
+        setTimeout(function () {
+            window.location.replace("../LOGIN/login.html");
+        }, WAIT_MS);
+    </script>
+
+</body>
+</html>

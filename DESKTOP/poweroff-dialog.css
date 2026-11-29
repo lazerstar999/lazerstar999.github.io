@@ -1,0 +1,187 @@
+/* ---- "TURN OFF COMPUTER" / "LOG OFF WINDOWS" DIALOGS ---- */
+
+/* Full-screen overlay: greys out the desktop behind the dialog, like XP */
+.pd-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;                         /* shown by JavaScript */
+    align-items: center;
+    justify-content: center;
+    z-index: 8000;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: grayscale(100%);      /* remove this line to keep the desktop in colour */
+    -webkit-backdrop-filter: grayscale(100%);
+}
+
+.pd-window {
+    --pd-icon-size: 56px;    /* icon size: change HERE */
+    --pd-flag-size: 48px;    /* Windows logo size: change HERE */
+
+    width: 440px;
+    max-width: 94vw;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    background: #0f3f97;
+    border: 2px solid #0a2f8a;
+    border-radius: 0;                      /* sharp corners */
+    box-shadow: 4px 4px 16px rgba(0, 0, 0, 0.65);
+
+    user-select: none;
+}
+
+/* Standard font (same as the login screen and splash screens) on everything in the dialog */
+.pd-window,
+.pd-window * {
+    font-family: "Lucida Console", monospace;
+    letter-spacing: 0.2px;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+}
+
+/* ---- HEADER ---- */
+.pd-header {
+    height: 66px;
+    box-sizing: border-box;
+    padding: 0 18px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f3f97;
+    color: #ffffff;
+}
+
+.pd-title {
+    font-size: 22px;
+}
+
+.pd-flag {
+    width: var(--pd-flag-size);
+    height: auto;
+    flex-shrink: 0;
+    display: block;
+}
+
+/* ---- MIDDLE (the buttons) ---- */
+.pd-middle {
+    position: relative;
+    height: 150px;
+    box-sizing: border-box;
+    padding: 0 5%;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+
+    background:
+        radial-gradient(ellipse at 72% 35%,
+            rgba(200, 220, 255, 0.75) 0%,
+            rgba(200, 220, 255, 0) 60%),
+        #6283dd;
+}
+
+/* two-button version (Log Off Windows) */
+.pd-middle.pd-two {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 14%;
+}
+
+/* thin white fade line under the header */
+.pd-middle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0.9) 50%,
+        rgba(255, 255, 255, 0));
+}
+
+.pd-opt {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    color: #ffffff;
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.pd-icon-img {
+    width: var(--pd-icon-size);
+    height: var(--pd-icon-size);
+    object-fit: contain;
+    display: block;
+
+    filter: brightness(0.85);              /* resting (slightly dimmed) */
+    transition: filter 0.15s ease;
+}
+
+.pd-opt:hover .pd-icon-img {
+    filter: brightness(1.15);              /* hover (brighter) */
+}
+
+/* Icons with the white outline.
+   The outline is applied FIRST, then the dimming, so outline and icon dim/brighten as one piece. */
+.pd-icon-img.pd-outlined {
+    filter: url(#xp-outline) brightness(0.85);
+}
+
+.pd-opt:hover .pd-icon-img.pd-outlined {
+    filter: url(#xp-outline) brightness(1.15);
+}
+
+.pd-label {
+    font-size: 13px;
+    text-shadow: 1px 1px 0 rgba(0, 0, 40, 0.35);
+}
+
+/* disabled (Stand By): greyed out, no hover effect */
+.pd-opt:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+.pd-opt:disabled .pd-icon-img,
+.pd-opt:disabled:hover .pd-icon-img {
+    filter: grayscale(100%);
+}
+.pd-opt:disabled .pd-icon-img.pd-outlined,
+.pd-opt:disabled:hover .pd-icon-img.pd-outlined {
+    filter: url(#xp-outline) grayscale(100%);
+}
+ 
+/* ---- FOOTER ---- */
+.pd-footer {
+    height: 57px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: #0f3f97;
+}
+
+.pd-cancel {
+    min-width: 84px;
+    height: 26px;
+    padding: 0 12px;
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    background: linear-gradient(#ffffff, #ece9d8 80%, #d6d0c5);
+    color: #000000;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.pd-cancel:hover {
+    box-shadow: inset 0 0 2px 2px #f6b54b;
+}
