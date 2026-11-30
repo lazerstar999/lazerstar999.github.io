@@ -205,9 +205,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const username = active.dataset.user.toLowerCase();
 
-            afterDelay(() => {
+                afterDelay(() => {
                 sessionStorage.setItem("loggedInUser", username);
-                window.location.href = "../DESKTOP/desktop.html";
+                window.location.href = "../LOADING/welcome.html";
             });
         });
     });

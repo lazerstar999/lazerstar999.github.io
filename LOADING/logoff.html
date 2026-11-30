@@ -22,8 +22,9 @@
     <script>
         const WAIT_MS = 6000;   // splash length in milliseconds: change HERE
 
-        // Clear the session straight away, then go to the login page after the splash
+    
         sessionStorage.removeItem("loggedInUser");
+        sessionStorage.removeItem("welcomeShown");
 
         setTimeout(function () {
             window.location.replace("../LOGIN/login.html");

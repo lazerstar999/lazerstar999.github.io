@@ -4,6 +4,7 @@ This is my attempt at re-creating a semi-interactive Windows XP operating system
 Windows XP boot screen, Windows XP login screen with multiple users and a Windows XP interactive desktop.
 
 This is a work in progress
+No details are stored
 
 Project End:
  

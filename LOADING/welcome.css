@@ -1,0 +1,107 @@
+:root {
+    --top-h: 70px;       /* top bar height: change HERE (login screen uses 90px) */
+    --bottom-h: 90px;    /* bottom bar height: change HERE (login screen uses 90px) */
+}
+
+/* Same font rules as the login screen and splash screens */
+body, * {
+    font-family: "Lucida Console", monospace;
+    letter-spacing: 0.2px;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    background: #3B77BC;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+}
+
+/* ---- BACKGROUND (copied from the login screen) ---- */
+.middle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding-top: var(--top-h);
+    padding-bottom: var(--bottom-h);
+
+    background: radial-gradient(circle at top left,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0) 30%
+    ), #4866C0;
+
+    display: flex;
+    align-items: center;         /* centred vertically between the bars */
+    justify-content: center;     /* centred horizontally */
+}
+
+/* ---- TOP BAR ---- */
+.top-band {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--top-h);
+    background: #0f3f97;
+    z-index: 999;
+}
+
+.top-band::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg,
+        transparent,
+        #ffffff 35%,
+        #ffffff 65%,
+        transparent);
+}
+
+/* ---- BOTTOM BAR ---- */
+.bottom-band {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--bottom-h);
+    background: #0f3f97;
+    z-index: 998;
+}
+
+.bottom-band::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg,
+        transparent,
+        #e59b17 35%,
+        #e59b17 65%,
+        transparent);
+}
+
+/* ---- THE WORD "WELCOME" ---- */
+.welcome {
+    color: #ffffff;
+    font-size: 3rem;                         /* size: change HERE */
+    font-weight: 300;                        /* bold */
+    line-height: 1;
+    text-align: center;
+    -webkit-text-stroke: 2px #ffffff;        /* extra thickness: raise for bolder, 0 to remove */
+    text-shadow: 3px 3px 0 rgba(0, 0, 60, 0.35);
+}

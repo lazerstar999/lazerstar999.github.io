@@ -30,7 +30,8 @@
             document.title = "Windows is restarting...";
         }
 
-        sessionStorage.removeItem("loggedInUser");
+         sessionStorage.removeItem("loggedInUser");
+        sessionStorage.removeItem("welcomeShown");
 
         // Both shutdown and restart end at the boot page
         setTimeout(function () {

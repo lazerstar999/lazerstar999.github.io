@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
     <!-- WIP, REREMBER TO REMOVE AFTER -->
-    <div class="wip-banner">🚧 Work in Progress V15.6.0 🚧</div>
+    <div class="wip-banner">🚧 Work in Progress V15.5 🚧</div>
 <!-- WIP, REREMBER TO REMOVE AFTER -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Windows XP Desktop</title>
     <link rel="stylesheet" href="desktop.css">
     <link rel="stylesheet" href="poweroff-dialog.css">
+    <link rel="stylesheet" href="../WINDOW/xpwindow.css">
+    <link rel="stylesheet" href="../WINDOW/xpwindow.css">
+    <link rel="stylesheet" href="../APPS/ie.css">
+    <link rel="stylesheet" href="../APPS/ie.css">
+    <link rel="stylesheet" href="../APPS/paint.css">
+    <link rel="stylesheet" href="desktop-icons.css">
 </head>
 
 <body>
@@ -44,25 +50,25 @@
                 <div class="sm-left">
 
                     <div class="sm-section-title">Internet</div>
-                    <button class="sm-app">
+                    <button class="sm-app" data-app="ie">
                         <img src="../PNG/icon_ie.png" class="sm-app-icon icon-ie">
                         <span class="label-ie">Internet Explorer</span>
                     </button>
 
                     <div class="sm-section-title">E-mail</div>
-                    <button class="sm-app">
+                    <button class="sm-app" data-app="email">
                         <img src="../PNG/icon_email.png" class="sm-app-icon icon-email">
                         <span class="label-email">Outlook Express</span>
                     </button>
 
                     <div class="sm-divider"></div>
 
-                    <button class="sm-app">
+                    <button class="sm-app" data-app="paint">
                         <img src="../PNG/icon_paint.png" class="sm-app-icon icon-paint">
                         <span class="label-paint">Paint</span>
                     </button>
 
-                    <button class="sm-app">
+                    <button class="sm-app" data-app="wordpad">
                         <img src="../PNG/icon_wordpad.png" class="sm-app-icon icon-wordpad">
                         <span class="label-wordpad">WordPad</span>
                     </button>
@@ -78,22 +84,22 @@
                 
                 <div class="sm-right">
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="mydocs">
                         <img src="../PNG/icon_mydocs.png" class="sm-link-icon icon-mydocs">
                         <span class="label-mydocs">My Documents</span>
                     </button>
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="mypics">
                         <img src="../PNG/icon_mypics.png" class="sm-link-icon icon-mypics">
                         <span class="label-mypics">My Pictures</span>
                     </button>
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="mymusic">
                         <img src="../PNG/icon_mymusic.png" class="sm-link-icon icon-mymusic">
                         <span class="label-mymusic">My Music</span>
                     </button>
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="mycomputer">
                         <img src="../PNG/icon_mycomputer.png" class="sm-link-icon icon-mycomputer">
                         <span class="label-mycomputer">My Computer</span>
                     </button>
@@ -102,22 +108,22 @@
 
                     
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="controlpanel">
                         <img src="../PNG/icon_controlpanel.png" class="sm-link-icon icon-controlpanel">
                         <span class="label-controlpanel">Control Panel</span>
                     </button>
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="help">
                         <img src="../PNG/icon_help.png" class="sm-link-icon icon-help">
                         <span class="label-help">Help and Support</span>
                     </button>
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="search">
                         <img src="../PNG/icon_search.png" class="sm-link-icon icon-search">
                         <span class="label-search">Search</span>
                     </button>
 
-                    <button class="sm-link">
+                    <button class="sm-link" data-app="run">
                         <img src="../PNG/icon_run.png" class="sm-link-icon icon-run">
                         <span class="label-run">Run...</span>
                     </button>
@@ -244,6 +250,10 @@
     </div>
 
 
+    <!-- Window system and apps (these must come before the main script) -->
+    <script src="../WINDOW/xpwindow.js"></script>
+    <script src="../APPS/apps.js"></script>
+
     <script>
        
         const user = sessionStorage.getItem("loggedInUser") || "User";
@@ -269,7 +279,7 @@
 
 
         // ---- "Computing" delay for button presses ----
-        const BUTTON_DELAY_MS = 200;      // delay in milliseconds: change HERE
+        const BUTTON_DELAY_MS = 1000;      // delay in milliseconds: change HERE
 
         // hourglass cursor while waiting
         const busyStyle = document.createElement("style");
@@ -305,6 +315,15 @@
 
         startMenu.addEventListener("click", (e) => {
             e.stopPropagation();
+        });
+
+
+        // ---- Start menu apps: every button with data-app opens that app in a window ----
+        document.querySelectorAll("[data-app]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                startMenu.style.display = "none";
+                afterDelay(() => XPApps.open(btn.dataset.app));
+            });
         });
 
 
@@ -370,7 +389,7 @@
 
         // Cancel is instant
         document.getElementById("pdCancel").addEventListener("click", closePowerDialog);
- 
+
 
         // ---- Esc closes whichever dialog is open ----
         document.addEventListener("keydown", (e) => {
@@ -379,7 +398,21 @@
                 closePowerDialog();
             }
         });
+        // ---- Welcome WordPad: opens once per login ----
+        if (sessionStorage.getItem("welcomeShown") !== user) {
+            sessionStorage.setItem("welcomeShown", user);
 
+            setTimeout(() => {
+                XPApps.open("wordpad", {
+                    title: "Welcome - WordPad",
+                    text: "Hello world ! welcome to my Windows XP project. Feel free to look around :)",
+                    width: 520,
+                    height: 340,
+                    x: Math.max(10, Math.min(260, window.innerWidth - 540)),   // clear of the desktop icons
+                    y: 50
+                });
+            }, 800);                                                           // short pause after the desktop appears
+        }
         
         function updateClock() {
             const now = new Date();
@@ -394,5 +427,13 @@
         setInterval(updateClock, 1000);
     </script>
 
+    <script src="../WINDOW/xpwindow.js"></script>
+    <script src="../APPS/apps.js"></script>
+    <script src="../APPS/ie.js"></script>
+    <script src="../APPS/paint.js"></script>
+    <script src="../APPS/paint-colors.js"></script>
+    <script src="desktop-icons.js"></script>
+
+    
 </body>
 </html>

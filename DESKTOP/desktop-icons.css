@@ -1,0 +1,79 @@
+/* ---- DESKTOP SHORTCUT ICONS ---- */
+:root {
+    --di-font: "Lucida Console", monospace;    /* label font: use "Tahoma", sans-serif for the real XP look */
+}
+
+.di-host {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 42px;                  /* stops above the taskbar */
+    z-index: 1;                    /* under windows, the taskbar and the Start menu */
+
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;               /* fills down the screen, then starts a new column */
+    align-content: flex-start;
+    gap: 6px;
+    padding: 10px 8px;
+
+    pointer-events: none;          /* empty space stays clickable; only the icons catch clicks */
+}
+
+.di {
+    --icon-size: 60px;             /* icon size: change HERE */
+
+    width: 100px;
+    box-sizing: border-box;
+    padding: 4px 2px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    pointer-events: auto;
+    cursor: default;
+    user-select: none;
+    outline: none;
+}
+
+.di-art {
+    position: relative;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    flex-shrink: 0;
+    background: var(--src) center/contain no-repeat;
+    transform: scale(var(--s, 1));     /* per-icon size boost for PNGs with transparent padding */
+    pointer-events: none;
+}
+
+/* selected: blue tint over the icon's own shape, like XP */
+.di-sel .di-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(49, 106, 197, 0.55);
+    -webkit-mask: var(--src) center/contain no-repeat;
+    mask: var(--src) center/contain no-repeat;
+}
+
+.di-label {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 1px 3px;
+    text-align: center;
+    color: #ffffff;
+    font: 11px/1.25 var(--di-font);
+    letter-spacing: 0.2px;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+    text-shadow: 1px 1px 1px #000000, 0 0 2px rgba(0, 0, 0, 0.6);
+    overflow-wrap: anywhere;
+}
+
+.di-sel .di-label {
+    background: #316ac5;
+    text-shadow: none;
+    outline: 1px dotted rgba(255, 255, 255, 0.9);
+    outline-offset: -1px;
+}

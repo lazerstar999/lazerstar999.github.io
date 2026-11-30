@@ -1,0 +1,290 @@
+/* ---- XP WINDOW (reusable) ---- */
+:root {
+    --xpw-font: "Lucida Console", monospace;   /* standard font */
+    --xpw-taskbar-h: 42px;                     /* must match the taskbar height */
+    --xpw-radius: 8px 8px 0 0;                 /* top corners: use 0 for fully square windows */
+}
+
+/* Windows sit under the taskbar and Start menu */
+.taskbar    { z-index: 5000; }
+.start-menu { z-index: 5001; }
+
+.xpw {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background: #0831d9;                       /* window frame */
+    border-radius: var(--xpw-radius);
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.xpw.xpw-hidden { display: none; }
+
+.xpw.xpw-max {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: calc(100% - var(--xpw-taskbar-h)) !important;
+    border-radius: 0;
+}
+
+/* ---- TITLE BAR ---- */
+.xpw-title {
+    flex: 0 0 30px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 5px 0 7px;
+    box-sizing: border-box;
+    color: #ffffff;
+    cursor: default;
+    user-select: none;
+    background: linear-gradient(to bottom,
+        #0997ff 0%, #0053ee 8%, #0050ee 40%, #0066ff 88%,
+        #0066ff 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
+}
+
+.xpw-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.xpw-text {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--xpw-font);
+    font-size: 13px;
+    font-weight: bold;
+    text-shadow: 1px 1px 0 #0a1f77;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.xpw-btns {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.xpw-btn {
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    border: 1px solid #ffffff;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #6b9bff 0%, #2a62e8 55%, #1a48cc 100%);
+    cursor: pointer;
+}
+
+.xpw-btn svg { width: 100%; height: 100%; display: block; }
+
+.xpw-btn.xpw-close {
+    background: linear-gradient(135deg, #e9a08a 0%, #d5502e 50%, #b8300f 100%);
+}
+
+.xpw-btn:hover { filter: brightness(1.15); }
+
+/* ---- INACTIVE WINDOW ---- */
+.xpw.xpw-inactive { background: #6582f5; }
+
+.xpw.xpw-inactive .xpw-title {
+    color: #d8e4f8;
+    background: linear-gradient(to bottom,
+        #7697e7 0%, #7e9ee3 8%, #94afe8 40%, #97b4e9 88%,
+        #97b4e9 93%, #82a5e4 95%, #7c9de3 96%, #7c9de3 100%);
+}
+
+.xpw.xpw-inactive .xpw-text { text-shadow: none; }
+.xpw.xpw-inactive .xpw-btn { opacity: 0.65; }
+
+/* ---- MENU BAR (visual only) ---- */
+.xpw-menu {
+    flex: 0 0 auto;
+    margin: 0 3px;
+    padding: 1px 2px;
+    background: #ece9d8;
+    border-bottom: 1px solid #aca899;
+    font-family: var(--xpw-font);
+    font-size: 11px;
+    user-select: none;
+}
+
+.xpw-menu span {
+    display: inline-block;
+    padding: 2px 8px;
+    cursor: default;
+}
+
+.xpw-menu span:hover { background: #316ac5; color: #ffffff; }
+
+/* ---- BODY (where the app goes) ---- */
+.xpw-body {
+    flex: 1;
+    min-height: 0;
+    margin: 0 3px 3px;
+    background: #ece9d8;
+    overflow: auto;
+    position: relative;
+}
+
+.xpw-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #ffffff;
+}
+
+/* ---- RESIZE HANDLES ---- */
+.xpw-h { position: absolute; z-index: 2; }
+.xpw-h-n  { top: 0;    left: 8px;  right: 8px;  height: 4px; cursor: ns-resize; }
+.xpw-h-s  { bottom: 0; left: 8px;  right: 8px;  height: 4px; cursor: ns-resize; }
+.xpw-h-e  { right: 0;  top: 8px;   bottom: 8px; width: 4px;  cursor: ew-resize; }
+.xpw-h-w  { left: 0;   top: 8px;   bottom: 8px; width: 4px;  cursor: ew-resize; }
+.xpw-h-ne { top: 0;    right: 0;   width: 8px;  height: 8px; cursor: nesw-resize; }
+.xpw-h-nw { top: 0;    left: 0;    width: 8px;  height: 8px; cursor: nwse-resize; }
+.xpw-h-se { bottom: 0; right: 0;   width: 8px;  height: 8px; cursor: nwse-resize; }
+.xpw-h-sw { bottom: 0; left: 0;    width: 8px;  height: 8px; cursor: nesw-resize; }
+.xpw-max .xpw-h { display: none; }
+
+/* stops iframes grabbing the mouse while dragging/resizing */
+body.xpw-dragging { user-select: none; }
+body.xpw-dragging .xpw-body,
+body.xpw-dragging .xpw-frame { pointer-events: none; }
+
+/* ---- TASKBAR BUTTONS ---- */
+.taskbar-center {
+    display: flex;
+    align-items: stretch;      /* buttons stretch to the full height of the bar */
+    gap: 3px;
+    padding: 0 6px;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.xpw-tb {
+    --tb-icon: 22px;           /* icon size: change HERE */
+    --tb-font: 13px;           /* text size: change HERE */
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 180px;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1px solid #1a3f9c;
+    border-radius: 3px;
+    background: linear-gradient(#5b95f3, #3c81f3 15%, #2e6fe3 85%, #2a62cc);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font: var(--tb-font)/1 "Tahoma", sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+
+.xpw-tb:hover { filter: brightness(1.12); }
+
+.xpw-tb.active {
+    background: linear-gradient(#1e52b7, #1a47a5);
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.xpw-tb img {
+    width: var(--tb-icon);
+    height: var(--tb-icon);
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.xpw-tb span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xpw-tb:hover { filter: brightness(1.12); }
+
+.xpw-tb.active {
+    background: linear-gradient(#1e52b7, #1a47a5);
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.xpw-tb img { width: 16px; height: 16px; flex-shrink: 0; }
+
+.xpw-tb span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- HELPERS FOR APP CONTENT ---- */
+.xpw-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    color: #333333;
+    font-family: var(--xpw-font);
+    font-size: 13px;
+}
+
+.xpw-placeholder img { width: 48px; height: 48px; }
+
+.xpw-textarea {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 6px;
+    font-family: var(--xpw-font);
+    font-size: 13px;
+
+    
+}
+
+/* ---- TASKBAR + TITLE BAR ICON SIZES ----
+   Change the two numbers below to resize every icon at once. */
+.xpw-tb {
+    --tb-icon: 30px;           /* taskbar button icon size */
+}
+
+.xpw-tb img {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.xpw-icon {
+    width: 20px !important;    /* window title bar icon size */
+    height: 20px !important;
+}
+
+/* Icons with extra transparent padding get a small boost.
+   These are scale values: bigger number = bigger icon. */
+.xpw-tb img[src*="icon_paint"],
+.xpw-icon[src*="icon_paint"]      { transform: scale(1.3); }
+
+.xpw-tb img[src*="icon_wordpad"],
+.xpw-icon[src*="icon_wordpad"]    { transform: scale(1.6); }
+
+.xpw-tb img[src*="icon_mydocs"],
+.xpw-icon[src*="icon_mydocs"]     { transform: scale(1.5); }
+
+.xpw-tb img[src*="icon_run"],
+.xpw-icon[src*="icon_run"]        { transform: scale(1.5); }
+
+.xpw-tb img[src*="icon_mycomputer"],
+.xpw-icon[src*="icon_mycomputer"] { transform: scale(1.1); }

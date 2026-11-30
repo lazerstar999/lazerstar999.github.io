@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+
+    <div class="top-band"></div>
+
+    <div class="middle">
+        <div class="welcome">Welcome</div>
+    </div>
+
+    <div class="bottom-band"></div>
+
+    <script>
+        const WAIT_MS = 4000;   // splash length in milliseconds: change HERE
+
+        // Straight on to the desktop once the splash has finished
+        setTimeout(function () {
+            window.location.replace("../DESKTOP/desktop.html");
+        }, WAIT_MS);
+    </script>
+
+</body>
+</html>
