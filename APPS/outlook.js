@@ -1132,7 +1132,7 @@
                 case "view":    return [{ l: "Folder List", fn: () => root.classList.toggle("no-folders"), chk: !root.classList.contains("no-folders") }, { l: "Status Bar", fn: () => root.classList.toggle("no-status"), chk: !root.classList.contains("no-status") }];
                 case "tools":   return [{ l: "Send and Receive", fn: ACT.sendrecv }, { l: "Address Book...", fn: openAddressBook }, "-", { l: "Options..." }];
                 case "message": return [{ l: "New Message", fn: ACT.create }, { l: "Reply to Sender", fn: ACT.reply, on: has }, { l: "Reply to All", fn: ACT.replyall, on: has }, { l: "Forward", fn: ACT.forward, on: has }, "-", { l: "Mark as Read", fn: () => setRead(selId, true), on: has }, { l: "Mark as Unread", fn: () => setRead(selId, false), on: has }, "-", { l: "Delete", fn: deleteCur, on: has, k: "Del" }];
-                case "help":    return [{ l: "About Outlook Express", fn: () => msgBox(root, { title: "About Outlook Express", icon: "info", text: "Outlook Express\nVersion 6.00.2900.2180\n\nA Windows XP style mail program." }) }];
+                                case "help":    return [{ l: "Contents and Index" }, "-", { l: "About Outlook Express", fn: () => msgBox(root, { title: "About Outlook Express", icon: "info", text: "Outlook Express created by Luke 2025" }) }];
                 default:        return [];
             }
         }

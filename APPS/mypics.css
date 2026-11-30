@@ -678,3 +678,15 @@
 }
 
 .mp-ssbar button:hover { background: #2d4584; }
+
+/* ---- MY DOCUMENTS: bigger XP icons ---- */
+.md .mp-it.l .mp-ti,
+.md .mp-it.l .mp-ti svg,
+.md .mp-it.i .mp-ti,
+.md .mp-it.i .mp-ti svg { width: 48px; height: 48px; }
+
+.md .mp-it.l { width: 230px; gap: 10px; }
+.md .mp-it.i { width: 96px; }
+.md .mp-it.i .mp-lb { max-width: 88px; }
+
+.md .mp-it .mp-ti svg { filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.25)); }

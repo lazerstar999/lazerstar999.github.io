@@ -1208,7 +1208,7 @@
         }
 
         function aboutDialog() {
-            dialog("About Paint", "<b>Paint</b><br>Version 5.1<br>A Windows XP style paint program.", [{ label: "OK" }]);
+                        dialog("About Paint", "<b>Paint</b> created by Luke 2025", [{ label: "OK" }]);
         }
 
         // ---------------- menus ----------------

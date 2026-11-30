@@ -36,7 +36,7 @@
         view:      [["Toolbars"], ["Status Bar"], "-", ["Stop", "stop"], ["Refresh", "refresh"], "-", ["Zoom"], ["Text Size"], ["Full Screen"]],
         favorites: [["Add to Favorites..."], ["Organize Favorites..."], "-", ["Free Hotmail", "hotmail"]],
         tools:     [["Delete Browsing History..."], ["Diagnose Connection Problems..."], ["Pop-up Blocker"], ["Manage Add-ons"], "-", ["Internet Options"]],
-        help:      [["Contents and Index"], ["Online Support"], "-", ["About Internet Explorer"]],
+        help:      [["Contents and Index"], ["Online Support"], "-", ["About Internet Explorer", "about"]],
         home:      [["Home page", "home"], ["Add or Change Home Page..."]],
         feeds:     [],
         mail:      [["Read Mail"], ["New Message..."]],
@@ -341,6 +341,11 @@
             },
             home:    () => navigate(HOME),
             hotmail: () => navigate({ url: "http://www.hotmail.com/", kind: "site" }),
+                        about:   () => XPWindow.open({
+                id: "ie-about", title: "About Internet Explorer", icon: IE_ICON,
+                width: 380, height: 150, resizable: false, maximizable: false, minimizable: false,
+                content: '<div style="padding:24px;font:12px Tahoma,sans-serif;line-height:1.6;user-select:text"><b>Internet Explorer</b> created by Luke 2025</div>'
+            }),
             newtab:  () => newTab(HOME),
             closetab:() => closeTab(active),
             exit:    () => win.close(),

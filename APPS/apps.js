@@ -72,7 +72,15 @@ const XPApps = (() => {
     stub("mymusic",      "My Music",         "../PNG/icon_mymusic.png",      { menu: ["File", "Edit", "View", "Favorites", "Tools", "Help"] });
     stub("mycomputer",   "My Computer",      "../PNG/icon_mycomputer.png",   { menu: ["File", "Edit", "View", "Favorites", "Tools", "Help"] });
     stub("controlpanel", "Control Panel",    "../PNG/icon_controlpanel.png", { menu: ["File", "Edit", "View", "Favorites", "Tools", "Help"] });
-    stub("help",         "Help and Support", "../PNG/icon_help.png",         { menu: ["File", "Edit", "View", "Help"] });
+       stub("help", "Help and Support", "../PNG/icon_help.png", {
+        menu: ["File", "Edit", "View", "Help"],
+        content: (body) => {
+            body.innerHTML =
+                '<div class="xpw-placeholder"><img src="../PNG/icon_help.png" alt="">' +
+                "<div>Help and Support</div>" +
+                '<div style="opacity:.6;font-size:11px">Help is not available.</div></div>';
+        }
+    });
     stub("search",       "Search Results",   "../PNG/icon_search.png",       { menu: ["File", "Edit", "View", "Favorites", "Tools", "Help"] });
 
     // small fixed-size window, no minimise / maximise

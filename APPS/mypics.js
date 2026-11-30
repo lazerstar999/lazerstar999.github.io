@@ -1001,8 +1001,8 @@
                     return [{ l: "Add to Favorites..." }, { l: "Organize Favorites..." }];
                 case "tools":
                     return [{ l: "Restore Default Desktop Background", fn: resetWallpaper }, "-", { l: "Folder Options..." }];
-                case "help":
-                    return [{ l: "About Windows", fn: () => dlg(root, { title: "About Windows", icon: "info", text: "Microsoft Windows\nVersion 5.1 (Build 2600.xpsp.080413-2111 : Service Pack 3)\n\nMy Pictures" }) }];
+                                case "help":
+                    return [{ l: "Help and Support Center" }, "-", { l: "About My Pictures", fn: () => dlg(root, { title: "About My Pictures", icon: "info", text: "My Pictures created by Luke 2025" }) }];
                 default:
                     return [];
             }
