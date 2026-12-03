@@ -360,6 +360,20 @@
 
     function titleOf(o) { return o === ROOT ? "My Computer" : o.name; }
 
+    // ---- used by the Command Prompt (run.js): the C: drive, so dir and cd show the same files as My Computer ----
+    window.XPFS = { drive: cDrive };
+
+    // ---- used by the Search window (search.js): lists every file and folder, and opens My Computer on one of them ----
+    let LIVE = null, START = null;                       // LIVE = the open window's "go to" function, START = where the next new window should begin
+    function openAt(o) {
+        const folder = o.k === "file" ? o.parent : o;
+        if (LIVE) { LIVE(folder, o.k === "file" ? o : null); try { XPApps.open("mycomputer"); } catch (e) { } return; }
+        START = { dir: folder, pick: o.k === "file" ? o : null };
+        try { XPApps.open("mycomputer"); } catch (e) { START = null; }
+    }
+    (window.XPSearchIndex = window.XPSearchIndex || {}).mycomputer = () => Object.keys(byId).map((i) => byId[i]).filter((o) => o !== ROOT && o.name && o.parent && o.parent.kids && o.parent.kids.indexOf(o) >= 0)
+        .map((o) => ({ name: o.name, kind: o.k === "file" ? (o.type || "File") : o.type || "File Folder", group: o.k === "file" ? "file" : "folder", where: pathOf(o.parent), open: () => openAt(o) }));
+
     function typeOf(o) { return o.type; }
 
     function sizeOf(o) { return o.k === "file" ? o.size : 0; }
@@ -507,7 +521,8 @@
         const sideEl = $(".mp-side"), viewEl = $(".mp-view");
         const mc     = Menu(root);
 
-        let cwd = ROOT, back = [], fwd = [], sel = [], items = [], acts = [];
+        let cwd = START ? START.dir : ROOT, back = [], fwd = [], sel = START && START.pick ? [START.pick] : [], items = [], acts = [];
+        START = null;
         let view = DEFAULT_VIEW, foldersMode = false, addrOn = SHOW_ADDRESS;
         let sortKey = "name", sortDir = 1;
         const openPn = { sys: true, other: true, details: true };
@@ -1019,7 +1034,9 @@
             root.focus({ preventScroll: true });
         });
 
-        win.o.onClose = () => { mc.close(); };
+        const me = (dir, pick) => { if (dir !== cwd) { back.push(cwd); fwd = []; cwd = dir; } sel = pick ? [pick] : []; renderAll(); win.setTitle(titleOf(cwd)); };
+        LIVE = me;
+        win.o.onClose = () => { mc.close(); if (LIVE === me) LIVE = null; };
 
         renderAll();
         setTimeout(() => win.setTitle(titleOf(cwd)), 0);
