@@ -177,6 +177,55 @@
         run(); setTimeout(run, 60); setTimeout(run, 300);
     }
 
+    // ======================== sound (made with the browser's Web Audio, no sound files needed) ========================
+    // Music/sound can be switched off from the Game menu; the choice is remembered (for all three games).
+    function makeAudio() {
+        let ctx = null, master = null, noiseBuf = null, iv = null, mg = null, paused = false;
+        const pref = { get() { try { return localStorage.getItem("xpGameSound") !== "0"; } catch (e) { return true; } }, set(v) { try { localStorage.setItem("xpGameSound", v ? "1" : "0"); } catch (e) { } } };
+        function ensure() {
+            if (!ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+                try { ctx = new AC(); } catch (e) { return null; }
+                master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+                noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+            if (ctx.state === "suspended" && !paused) ctx.resume();
+            return ctx;
+        }
+        function tone(f, t, d, type, vol, slide, dest) {
+            if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = type || "square"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(1, slide), t + d);
+            g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + d + 0.03);
+        }
+        function noise(t, d, vol, ftype, freq, dest, sweepTo) {
+            if (!ctx) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            s.buffer = noiseBuf; f.type = ftype || "lowpass"; f.frequency.setValueAtTime(freq || 1000, t); if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + d);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            s.connect(f); f.connect(g); g.connect(dest || master); s.start(t); s.stop(t + d + 0.03);
+        }
+        // plays gen(loopNumber, startTime, secondsPerBeat, outputNode) for every pass of the loop, forever, until stopMusic()
+        function loop(bpm, beats, gen) {
+            if (!pref.get() || !ensure()) return; stopMusic();
+            mg = ctx.createGain(); mg.gain.value = 1; mg.connect(master);
+            const spb = 60 / bpm; let next = ctx.currentTime + 0.15, idx = 0;
+            const pump = () => { while (next < ctx.currentTime + 0.8) { gen(idx++, next, spb, mg); next += beats * spb; } };
+            pump(); iv = setInterval(pump, 150);
+        }
+        function stopMusic() {
+            if (iv) { clearInterval(iv); iv = null; }
+            if (mg) { const g = mg; mg = null; try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); } catch (e) { } setTimeout(() => { try { g.disconnect(); } catch (e) { } }, 500); }
+        }
+        return {
+            ensure, tone, noise, loop, stopMusic, isOn: () => pref.get(), toggle() { const v = !pref.get(); pref.set(v); if (!v) stopMusic(); return v; },
+            now: () => (ctx ? ctx.currentTime : 0), playing: () => !!iv,
+            pause() { paused = true; if (ctx && ctx.state === "running") ctx.suspend(); }, resume() { paused = false; if (ctx && ctx.state === "suspended") ctx.resume(); },
+            close() { stopMusic(); const c = ctx; ctx = null; if (c) setTimeout(() => { try { c.close(); } catch (e) { } }, 600); }
+        };
+    }
+    const hzN = (n) => { const m = /^([A-G])(#?)(\d)$/.exec(n), S = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; return 440 * Math.pow(2, (S[m[1]] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12) / 12); };
+    const hzM = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
     // ======================== the game ========================
     function build(body, win) {
         css();
@@ -189,6 +238,13 @@
         const sel = body.querySelector(".ms-sel"), game = body.querySelector(".ms-game"), wrap = body.querySelector(".ms-wrap"), menu = body.querySelector(".ms-menu"), board = body.querySelector(".ms-board");
         const mc = body.querySelector(".ms-mc"), tc = body.querySelector(".ms-tc"), faceBtn = body.querySelector(".ms-face"), face = faceBtn.querySelector("canvas");
         lockWindow(body);
+        const snd = makeAudio();
+        const fx = (fn) => { if (snd.isOn() && snd.ensure()) fn(snd.now() + 0.01); };
+        const sClick = (n) => fx((t) => { snd.tone(520 + n * 70, t, 0.05, "square", 0.09); snd.noise(t, 0.03, 0.05, "highpass", 3000); });
+        const sCascade = () => fx((t) => { for (let i = 0; i < 7; i++) snd.tone(380 + i * 90, t + i * 0.035, 0.07, "square", 0.07); snd.noise(t, 0.3, 0.05, "bandpass", 1500, null, 600); });
+        const sFlag = (on) => fx((t) => { snd.tone(on ? 700 : 420, t, 0.05, "square", 0.08); snd.tone(on ? 940 : 330, t + 0.05, 0.06, "square", 0.08); });
+        const sBoom = () => fx((t) => { snd.noise(t, 1.3, 0.75, "lowpass", 2600, null, 90); snd.tone(110, t, 0.9, "sine", 0.7, 28); snd.noise(t + 0.18, 0.5, 0.25, "bandpass", 900, null, 200); snd.noise(t + 0.45, 0.4, 0.18, "highpass", 2500); });
+        const sWin = () => fx((t) => { [523, 659, 784, 1047].forEach((f, i) => snd.tone(f, t + i * 0.11, 0.18, "square", 0.09)); [523, 659, 784].forEach((f) => snd.tone(f, t + 0.5, 0.7, "triangle", 0.13)); });
 
         const idx = (r, c) => r * cols + c;
         function nbrs(i) { const r = (i / cols) | 0, c = i % cols, o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) o.push(idx(rr, cc)); } return o; }
@@ -232,7 +288,7 @@
             if (over || st[i] === 1 || st[i] === 2) return;
             if (!started) start(i);
             if (mine[i]) { lose(i); return; }
-            const stack = [i];
+            const before = revealed, stack = [i];
             while (stack.length) {
                 const k = stack.pop();
                 if (st[k] === 1 || st[k] === 2) continue;
@@ -240,7 +296,8 @@
                 st[k] = 1; revealed++; paint(k);
                 if (adj[k] === 0) nbrs(k).forEach((j) => { if (st[j] !== 1 && st[j] !== 2 && !mine[j]) stack.push(j); });
             }
-            if (revealed === cols * rows - nMines) win();
+            const opened = revealed - before;
+            if (revealed === cols * rows - nMines) win(); else if (opened >= 4) sCascade(); else sClick(adj[i]);
         }
         function chord(i) {
             if (over || st[i] !== 1 || !adj[i]) return;
@@ -250,16 +307,16 @@
         function flag(i) {
             if (over || st[i] === 1) return;
             if (st[i] === 0) { st[i] = 2; flags++; } else if (st[i] === 2) { flags--; st[i] = marks ? 3 : 0; } else st[i] = 0;
-            paint(i); showCounters();
+            paint(i); showCounters(); sFlag(st[i] === 2);
         }
         function stop() { clearInterval(timer); timer = null; if (started) secs = Math.min(999, Math.max(secs, Math.floor((Date.now() - t0) / 1000))); }
         function lose(i) {
-            over = "lose"; hitCell = i; mood = "dead"; stop();
+            over = "lose"; hitCell = i; mood = "dead"; stop(); sBoom();
             for (let k = 0; k < cols * rows; k++) { if (mine[k] && st[k] !== 2) { st[k] = 1; } else if (!mine[k] && st[k] === 2) st[k] = 4; paint(k); }
             showCounters();
         }
         function win() {
-            over = "win"; mood = "win"; stop();
+            over = "win"; mood = "win"; stop(); sWin();
             for (let k = 0; k < cols * rows; k++) if (mine[k] && st[k] !== 2) { st[k] = 2; paint(k); }
             flags = nMines; showCounters();
             const key = "msBest:" + who() + ":" + levelKey, best = store.get(key, null);
@@ -317,6 +374,7 @@
         const lvl = (k) => ["" + LEVELS[k].name, "", () => newGame(k), levelKey === k && over !== "idle"];
         const MENUS = () => ({
             game: [["New", "F2", () => { if (over === "idle") return; newGame(); }], ["Choose Difficulty...", "", showSelect], null].concat(ORDER.map(lvl)).concat([null,
+                ["Sound", "", () => { snd.toggle(); }, snd.isOn()], null,
                 ["Marks (?)", "", () => { marks = !marks; store.set("msMarks:" + who(), marks); }, marks], null,
                 ["Best Times...", "", bestTimes], null, ["Exit", "", () => win_close()]]),
             help: [["About Minesweeper", "", () => dialog("About Minesweeper", "<h4>Minesweeper</h4><p>Minesweeper created by Luke 2025</p>", [["OK", null, true]])]]
@@ -336,7 +394,7 @@
         wrap.addEventListener("mousedown", (e) => { if (!e.target.closest(".ms-drop") && !e.target.closest(".ms-menu")) closeMenu(); });
         document.addEventListener("mousedown", (e) => { if (drop && !wrap.contains(e.target)) closeMenu(); });
 
-        if (win && win.o) win.o.onClose = () => { clearInterval(timer); document.removeEventListener("mouseup", onUp); };
+        if (win && win.o) win.o.onClose = () => { snd.close(); clearInterval(timer); document.removeEventListener("mouseup", onUp); };
         showSelect();
         setTimeout(() => wrap.focus(), 50);
         // handles for testing

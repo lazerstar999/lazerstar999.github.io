@@ -45,8 +45,8 @@
 .bj-felt span { font-size: 11px; letter-spacing: 1px; }
 .bj-row { position: absolute; left: 0; right: 0; display: flex; justify-content: center; height: 104px; }
 .bj-row.d { top: 26px; } .bj-row.p { bottom: 26px; }
-.bj-tag { position: absolute; left: 12px; color: #fff; font: bold 12px Tahoma, 'Segoe UI', Verdana, Geneva, sans-serif; text-shadow: 1px 1px 2px #000; }
-.bj-tag.d { top: 6px; } .bj-tag.p { bottom: 6px; }
+.bj-tag { position: absolute; right: 14px; color: #fff; font: bold 12px Tahoma, 'Segoe UI', Verdana, Geneva, sans-serif; text-shadow: 1px 1px 2px #000; }
+.bj-tag.d { bottom: 30px; } .bj-tag.p { bottom: 8px; }
 .bj-tag i { font-style: normal; display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.35); border-radius: 9px; text-align: center; }
 .bj-deck { position: absolute; right: 14px; top: 8px; width: 40px; height: 56px; border-radius: 4px; background: repeating-linear-gradient(45deg, #1f4fc4 0 3px, #2d63e0 3px 6px); border: 2px solid #fff; box-shadow: 2px 2px 0 rgba(0,0,0,.35), 4px 4px 0 rgba(0,0,0,.2); }
 .bj-banner { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; z-index: 5; }
@@ -192,6 +192,83 @@
         return e;
     }
 
+    // ======================== sound (made with the browser's Web Audio, no sound files needed) ========================
+    // Music/sound can be switched off from the Game menu; the choice is remembered (for all three games).
+    function makeAudio() {
+        let ctx = null, master = null, noiseBuf = null, iv = null, mg = null, paused = false;
+        const pref = { get() { try { return localStorage.getItem("xpGameSound") !== "0"; } catch (e) { return true; } }, set(v) { try { localStorage.setItem("xpGameSound", v ? "1" : "0"); } catch (e) { } } };
+        function ensure() {
+            if (!ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+                try { ctx = new AC(); } catch (e) { return null; }
+                master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+                noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+            if (ctx.state === "suspended" && !paused) ctx.resume();
+            return ctx;
+        }
+        function tone(f, t, d, type, vol, slide, dest) {
+            if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = type || "square"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(1, slide), t + d);
+            g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + d + 0.03);
+        }
+        function noise(t, d, vol, ftype, freq, dest, sweepTo) {
+            if (!ctx) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            s.buffer = noiseBuf; f.type = ftype || "lowpass"; f.frequency.setValueAtTime(freq || 1000, t); if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + d);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            s.connect(f); f.connect(g); g.connect(dest || master); s.start(t); s.stop(t + d + 0.03);
+        }
+        // plays gen(loopNumber, startTime, secondsPerBeat, outputNode) for every pass of the loop, forever, until stopMusic()
+        function loop(bpm, beats, gen) {
+            if (!pref.get() || !ensure()) return; stopMusic();
+            mg = ctx.createGain(); mg.gain.value = 1; mg.connect(master);
+            const spb = 60 / bpm; let next = ctx.currentTime + 0.15, idx = 0;
+            const pump = () => { while (next < ctx.currentTime + 0.8) { gen(idx++, next, spb, mg); next += beats * spb; } };
+            pump(); iv = setInterval(pump, 150);
+        }
+        function stopMusic() {
+            if (iv) { clearInterval(iv); iv = null; }
+            if (mg) { const g = mg; mg = null; try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); } catch (e) { } setTimeout(() => { try { g.disconnect(); } catch (e) { } }, 500); }
+        }
+        return {
+            ensure, tone, noise, loop, stopMusic, isOn: () => pref.get(), toggle() { const v = !pref.get(); pref.set(v); if (!v) stopMusic(); return v; },
+            now: () => (ctx ? ctx.currentTime : 0), playing: () => !!iv,
+            pause() { paused = true; if (ctx && ctx.state === "running") ctx.suspend(); }, resume() { paused = false; if (ctx && ctx.state === "suspended") ctx.resume(); },
+            close() { stopMusic(); const c = ctx; ctx = null; if (c) setTimeout(() => { try { c.close(); } catch (e) { } }, 600); }
+        };
+    }
+    const hzN = (n) => { const m = /^([A-G])(#?)(\d)$/.exec(n), S = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; return 440 * Math.pow(2, (S[m[1]] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12) / 12); };
+    const hzM = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+    // ---- cool jazz: an 8-bar ii-V-I turnaround (Dm7 G7 Cmaj7 Am7 | Dm7 G7 Cmaj7 A7) with walking bass, swung ride, piano stabs and a lazy improvised lead (a different lick every pass) ----
+    const J_CH = [
+        { r: 38, t: [0, 3, 7, 10], v: [65, 69, 72, 76] }, { r: 43, t: [0, 4, 7, 10], v: [65, 71, 74, 76] }, { r: 48, t: [0, 4, 7, 11], v: [64, 67, 71, 74] }, { r: 45, t: [0, 3, 7, 10], v: [64, 67, 72, 76] },
+        { r: 38, t: [0, 3, 7, 10], v: [65, 69, 72, 76] }, { r: 43, t: [0, 4, 7, 10], v: [65, 71, 74, 76] }, { r: 48, t: [0, 4, 7, 11], v: [64, 67, 71, 74] }, { r: 45, t: [0, 4, 7, 10], v: [64, 67, 73, 76] }
+    ];
+    const J_SCALE = [72, 74, 75, 76, 77, 79, 81, 83, 84];
+    function jazzMusic(snd) {
+        snd.loop(116, 32, (idx, t0, spb, out) => {
+            const SW = 2 / 3;
+            J_CH.forEach((c, bar) => {
+                const b0 = bar * 4, nxt = J_CH[(bar + 1) % 8];
+                const walk = [c.r, c.r + c.t[1 + (bar % 2)], c.r + c.t[2], nxt.r + (bar % 2 ? 1 : -1)];
+                walk.forEach((m, k) => snd.tone(hzM(m), t0 + (b0 + k) * spb, spb * 0.92, "triangle", 0.26, null, out));
+                [0, 2 + SW].forEach((off, j) => c.v.forEach((m, q) => snd.tone(hzM(m), t0 + (b0 + off + q * 0.012) * spb, (j ? 0.3 : 0.7) * spb, "triangle", j ? 0.05 : 0.065, null, out)));
+                [0, 1, 1 + SW, 2, 3, 3 + SW].forEach((off, k) => snd.noise(t0 + (b0 + off) * spb, 0.16, k === 0 ? 0.045 : 0.032, "highpass", 7000, out));
+                [1, 3].forEach((off) => snd.noise(t0 + (b0 + off) * spb, 0.06, 0.05, "bandpass", 3500, out));
+                if (Math.random() < 0.55) {
+                    let pos = Math.floor(Math.random() * J_SCALE.length), s = [0, 1, 2][Math.floor(Math.random() * 3)], len = 3 + Math.floor(Math.random() * 3);
+                    for (let k = 0; k < len; k++) {
+                        const tt = s + Math.floor(k / 2) + (k % 2 ? SW : 0); if (tt > 3.6) break;
+                        snd.tone(hzM(J_SCALE[pos]), t0 + (b0 + tt) * spb, (k === len - 1 ? 0.95 : 0.5) * spb, "sine", 0.085, null, out);
+                        pos = Math.max(0, Math.min(J_SCALE.length - 1, pos + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+                    }
+                }
+            });
+        });
+    }
+
     // ======================== the game ========================
     function build(body, win) {
         css();
@@ -209,6 +286,7 @@
         const btn = (a) => root.querySelector('[data-a="' + a + '"]'), chips = Array.prototype.slice.call(root.querySelectorAll(".bj-chip"));
         root.querySelector(".bj-who").textContent = cap(who());
         lockWindow(body); fitWindow(body, win);
+        const snd = makeAudio();
 
         let cash = store.get("bjMoney:" + who(), START), bet = 0, last = store.get("bjLast:" + who(), 50);
         if (!(cash >= 0)) cash = START;
@@ -263,7 +341,13 @@
             H.forEach((h, i) => { if (h.tag) h.tag.textContent = (H.length > 1 ? total(h.cards).t + " \u2022 " : "") + (H.length > 1 || h.dbl ? money(h.bet) + (h.dbl ? " (x2)" : "") : ""); if (h.tag) h.tag.style.display = H.length > 1 || h.dbl ? "" : "none"; h.el.classList.toggle("act", H.length > 1 && i === ai && phase === "player"); });
         }
         function save() { store.set("bjMoney:" + who(), cash); store.set("bjLast:" + who(), last); }
-        function draw() { if (shoe.length < 52 && !forced) shoe = newShoe(); return shoe.pop(); }
+        function draw(assist) {
+            if (shoe.length < 52 && !forced) shoe = newShoe();
+            let c = shoe.pop();
+            // house rule in the player's favour: a card that would bust a hit is thrown back into the shoe 1 time in 4 (about +1% player win rate)
+            if (assist && !forced && Math.random() < 0.25 && total(H[ai].cards.concat([c])).t > 21) { shoe.unshift(c); c = shoe.pop(); }
+            return c;
+        }
         function give(hand, row, hidden) { const c = draw(); hand.push(c); const e = cardEl(c, hidden); row.appendChild(e); return e; }
 
         // ---------- completely broke: wait, then claim a new $1,000 ----------
@@ -293,7 +377,7 @@
             const el = document.createElement("div"); el.className = "bj-hand"; const tag = document.createElement("div"); tag.className = "bj-ht"; tag.style.display = "none"; el.appendChild(tag);
             rowP.appendChild(el); const h = { cards: cards || [], bet: bet_, done: false, dbl: false, split: false, el, tag }; return h;
         }
-        function giveHand(h, hidden) { const c = draw(); h.cards.push(c); const e = cardEl(c, hidden); h.el.insertBefore(e, h.tag); return e; }
+        function giveHand(h, hidden, assist) { const c = draw(assist); h.cards.push(c); const e = cardEl(c, hidden); h.el.insertBefore(e, h.tag); return e; }
         function setActive(i) { ai = i; P = H[ai] ? H[ai].cards : []; }
         const natural = () => H.length === 1 && !H[0].split && isBJ(H[0].cards);
 
@@ -327,7 +411,7 @@
         }
         async function hit() {
             if (phase !== "player" || busy) return;
-            busy = true; const h = H[ai]; giveHand(h); ui(); await sleep(420); if (!alive) return; busy = false;
+            busy = true; const h = H[ai]; giveHand(h, false, true); ui(); await sleep(420); if (!alive) return; busy = false;
             const t = total(h.cards).t;
             if (t >= 21) { h.done = true; ui(); await sleep(250); if (!alive) return; nextHand(); } else ui();
         }
@@ -398,7 +482,7 @@
             dialog("Blackjack", "<p>Start a new game? Your money goes back to " + money(START) + ".</p>", [["Yes", () => { cash += bet; bet = 0; counts = {}; betBox.innerHTML = ""; cash = START; last = 50; rowD.innerHTML = rowP.innerHTML = ""; H = []; P = []; D = []; banner_(""); save(); ui(); stEl.textContent = "Place your bet, then press Deal."; }, true], ["No"]]);
         }
         const MENUS = () => ({
-            game: [["Deal", "D", () => deal()], ["New Game", "", newGame], ["Claim " + money(START) + "...", "", () => { if (broke()) brokeDialog(); else dialog("Blackjack", "<p>You can only claim money when you are completely out of money.</p>", [["OK", null, true]]); }], null, ["Exit", "", () => { try { win.close(); } catch (e) { } }]],
+            game: [["Deal", "D", () => deal()], [() => "Music: " + (snd.isOn() ? "On" : "Off"), "", () => { const on = snd.toggle(); if (on) jazzMusic(snd); }], ["New Game", "", newGame], ["Claim " + money(START) + "...", "", () => { if (broke()) brokeDialog(); else dialog("Blackjack", "<p>You can only claim money when you are completely out of money.</p>", [["OK", null, true]]); }], null, ["Exit", "", () => { try { win.close(); } catch (e) { } }]],
             help: [["How to Play", "", () => dialog("How to Play", "<p>Get closer to <b>21</b> than the dealer without going over.</p><p>Pick your bet with the chips, press <b>Deal</b>, then <b>Hit</b> for another card or <b>Stand</b> to keep your hand.</p><p>Aces count 1 or 11, face cards 10. Blackjack pays 3 to 2. Dealer stands on 17.</p><p><b>Double Down</b> doubles your bet for exactly one more card. <b>Split</b> turns a pair into two hands (one extra bet, up to 4 hands).</p><p>Keys: H = Hit, S = Stand, D = Double Down (or Deal before a round), P = Split, Space = Deal, C = Clear bet.</p>", [["OK", null, true]])],
                 ["About Blackjack", "", () => dialog("About Blackjack", "<h4>Blackjack</h4><p>Blackjack created by Luke 2025</p>", [["OK", null, true]])]]
         });
@@ -407,7 +491,7 @@
             s.classList.add("on"); drop = document.createElement("div"); drop.className = "bj-drop"; drop.style.left = s.offsetLeft + "px";
             MENUS()[s.dataset.m].forEach((it) => {
                 if (!it) { drop.appendChild(document.createElement("hr")); return; }
-                const d = document.createElement("div"); d.innerHTML = "<span>" + it[0] + "</span><span>" + it[1] + "</span>";
+                const d = document.createElement("div"); d.innerHTML = "<span>" + (typeof it[0] === "function" ? it[0]() : it[0]) + "</span><span>" + it[1] + "</span>";
                 d.addEventListener("mousedown", (ev) => { ev.stopPropagation(); closeMenu(); it[2](); root.focus(); });
                 drop.appendChild(d);
             });
@@ -415,8 +499,9 @@
         }));
         const outside = (e) => { if (drop && !root.contains(e.target)) closeMenu(); };
         document.addEventListener("mousedown", outside);
-        if (win && win.o) win.o.onClose = () => { alive = false; document.removeEventListener("mousedown", outside); save(); };
+        if (win && win.o) win.o.onClose = () => { alive = false; snd.close(); document.removeEventListener("mousedown", outside); save(); };
 
+        jazzMusic(snd);
         ui(); if (broke()) setTimeout(() => { if (alive) brokeDialog(); }, 400); setTimeout(() => root.focus(), 50);
         root.__bj = { get cash() { return cash; }, get bet() { return bet; }, get phase() { return phase; }, get P() { return P; }, get H() { return H; }, get D() { return D; }, setShoe(list) { forced = true; shoe = list.slice().reverse().map((x) => { const r = x.slice(0, -1), su = SUITS.filter((q) => q[0] === x.slice(-1))[0] || SUITS[0]; return { r, s: su[0], k: su[1] }; }); } };
     }

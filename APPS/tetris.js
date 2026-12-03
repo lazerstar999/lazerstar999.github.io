@@ -113,6 +113,81 @@
         ctx.globalAlpha = 1;
     }
 
+    // ======================== sound (made with the browser's Web Audio, no sound files needed) ========================
+    // Music/sound can be switched off from the Game menu; the choice is remembered (for all three games).
+    function makeAudio() {
+        let ctx = null, master = null, noiseBuf = null, iv = null, mg = null, paused = false;
+        const pref = { get() { try { return localStorage.getItem("xpGameSound") !== "0"; } catch (e) { return true; } }, set(v) { try { localStorage.setItem("xpGameSound", v ? "1" : "0"); } catch (e) { } } };
+        function ensure() {
+            if (!ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+                try { ctx = new AC(); } catch (e) { return null; }
+                master = ctx.createGain(); master.gain.value = 0.5; const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200; const cp = ctx.createDynamicsCompressor(); master.connect(lp); lp.connect(cp); cp.connect(ctx.destination);
+                noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+            if (ctx.state === "suspended" && !paused) ctx.resume();
+            return ctx;
+        }
+        function tone(f, t, d, type, vol, slide, dest) {
+            if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = type || "square"; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(1, slide), t + d);
+            g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015); g.gain.setValueAtTime(vol, t + Math.max(0.016, d - 0.03)); g.gain.linearRampToValueAtTime(0, t + d);
+            o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + d + 0.03);
+        }
+        function noise(t, d, vol, ftype, freq, dest, sweepTo) {
+            if (!ctx) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            s.buffer = noiseBuf; f.type = ftype || "lowpass"; f.frequency.setValueAtTime(freq || 1000, t); if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + d);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            s.connect(f); f.connect(g); g.connect(dest || master); s.start(t); s.stop(t + d + 0.03);
+        }
+        // plays gen(loopNumber, startTime, secondsPerBeat, outputNode) for every pass of the loop, forever, until stopMusic()
+        function loop(bpm, beats, gen) {
+            if (!pref.get() || !ensure()) return; stopMusic();
+            mg = ctx.createGain(); mg.gain.value = 1; mg.connect(master);
+            const spb = 60 / bpm; let next = ctx.currentTime + 0.15, idx = 0;
+            const pump = () => { while (next < ctx.currentTime + 0.8) { gen(idx++, next, spb, mg); next += beats * spb; } };
+            pump(); iv = setInterval(pump, 150);
+        }
+        function stopMusic() {
+            if (iv) { clearInterval(iv); iv = null; }
+            if (mg) { const g = mg; mg = null; try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); } catch (e) { } setTimeout(() => { try { g.disconnect(); } catch (e) { } }, 500); }
+        }
+        return {
+            ensure, tone, noise, loop, stopMusic, isOn: () => pref.get(), toggle() { const v = !pref.get(); pref.set(v); if (!v) stopMusic(); return v; },
+            now: () => (ctx ? ctx.currentTime : 0), playing: () => !!iv,
+            pause() { paused = true; if (ctx && ctx.state === "running") ctx.suspend(); }, resume() { paused = false; if (ctx && ctx.state === "suspended") ctx.resume(); },
+            close() { stopMusic(); const c = ctx; ctx = null; if (c) setTimeout(() => { try { c.close(); } catch (e) { } }, 600); }
+        };
+    }
+    const hzN = (n) => { const m = /^([A-G])(#?)(\d)$/.exec(n), S = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; return 440 * Math.pow(2, (S[m[1]] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12) / 12); };
+    const hzM = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+
+    // ---- 8-bit Tetris music: the Russian folk tune "Korobeiniki" (public domain), played on square-wave "chip" voices ----
+    // Part A (the famous theme) and Part B (the slower second verse), then A again with a harmony line = the full Type-A tune
+    const T_A = [["E5", 1], ["B4", .5], ["C5", .5], ["D5", 1], ["C5", .5], ["B4", .5], ["A4", 1], ["A4", .5], ["C5", .5], ["E5", 1], ["D5", .5], ["C5", .5], ["B4", 1.5], ["C5", .5], ["D5", 1], ["E5", 1], ["C5", 1], ["A4", 1], ["A4", 2],
+        ["r", .5], ["D5", 1], ["F5", .5], ["A5", 1], ["G5", .5], ["F5", .5], ["E5", 1.5], ["C5", .5], ["E5", 1], ["D5", .5], ["C5", .5], ["B4", 1], ["B4", .5], ["C5", .5], ["D5", 1], ["E5", 1], ["C5", 1], ["A4", 1], ["A4", 2]];
+    const T_B = [["E5", 2], ["C5", 2], ["D5", 2], ["B4", 2], ["C5", 2], ["A4", 2], ["G#4", 3], ["B4", 1],
+        ["E5", 2], ["C5", 2], ["D5", 2], ["B4", 2], ["C5", 2], ["E5", 2], ["A5", 3], ["G#5", 1]];
+    const T_A_BASS = [["E2", "E3"], ["A2", "A3"], ["E2", "E3"], ["A2", "A3"], ["D3", "D4"], ["C3", "C4"], ["E2", "E3"], ["A2", "A3"]];
+    const T_B_BASS = [["A2", "A3"], ["E2", "E3"], ["A2", "A3"], ["E2", "E3"], ["A2", "A3"], ["E2", "E3"], ["A2", "A3"], ["E2", "E3"]];
+    // every note is worked out once, then handed to the audio engine one bar at a time (keeps the sound smooth, no CPU spikes)
+    const T_BARS = (() => {
+        const bars = []; for (let i = 0; i < 24; i++) bars.push([]);
+        const add = (beat, f, d, type, vol) => { const bi = Math.floor(beat / 4); if (bi < 24) bars[bi].push([beat - bi * 4, f, d, type, vol]); };
+        const part = (mel, bass, start, harm) => {
+            let b = 0; mel.forEach((n) => { if (n[0] !== "r") { add(start + b, hzN(n[0]), n[1] * 0.92, "square", 0.05); if (harm) add(start + b, hzN(n[0]) * 0.5, n[1] * 0.92, "square", 0.025); } b += n[1]; });
+            bass.forEach((bar, i) => { for (let j = 0; j < 8; j++) add(start + i * 4 + j * 0.5, hzN(j % 2 ? bar[1] : bar[0]), 0.4, "triangle", 0.14); });
+        };
+        part(T_A, T_A_BASS, 0, false); part(T_B, T_B_BASS, 32, false); part(T_A, T_A_BASS, 64, true);
+        return bars;
+    })();
+    function tetrisMusic(snd) {
+        snd.loop(150, 4, (idx, t0, spb, out) => {
+            T_BARS[idx % 24].forEach((n) => snd.tone(n[1], t0 + n[0] * spb, n[2] * spb, n[3], n[4], null, out));
+        });
+    }
+
     // makes the Tetris window a fixed size: hides the resize edges and the maximize button, and blocks double-click-to-maximize
     function lockWindow(body) {
         const apply = () => {
@@ -140,6 +215,7 @@
             '<div class="tt-box"><b>Best</b><div class="v tt-best">0</div></div>' +
             '</div></div></div>';
         lockWindow(body);
+        const snd = makeAudio(); let musicStarted = false;
         const root = body.querySelector(".tt-root"), cv = root.querySelector(".tt-board"), g = cv.getContext("2d");
         const nx = root.querySelector(".tt-next").getContext("2d"), hd = root.querySelector(".tt-hold").getContext("2d");
         const ov = root.querySelector(".tt-ov"), menu = root.querySelector(".tt-menu");
@@ -174,6 +250,7 @@
             board = empty(); bag = []; queue = [nextType(), nextType(), nextType()];
             hold = null; canHold = true; score = 0; lines = 0; level = START_LEVEL; dropAcc = 0; lockT = 0; resets = 0; keys = {};
             ov.classList.remove("on"); state = "playing"; spawn(); root.focus();
+            if (!musicStarted) { musicStarted = true; tetrisMusic(snd); }
         }
         function spawn() {
             cur = mk(queue.shift()); queue.push(nextType()); canHold = true; dropAcc = 0; lockT = 0; resets = 0;
@@ -213,8 +290,8 @@
             const n = clearRows.length; score += [0, 100, 300, 500, 800][n] * level; lines += n; level = START_LEVEL + Math.floor(lines / 10);
             clearRows = []; state = "playing"; spawn();
         }
-        function pause() { if (state === "playing") { state = "paused"; keys = {}; showOv("Paused", "<p>The game is paused.</p>", [["Resume", resume, true], ["New Game", newGame]]); } }
-        function resume() { if (state === "paused") { ov.classList.remove("on"); state = "playing"; last = performance.now(); } root.focus(); }
+        function pause() { if (state === "playing") { state = "paused"; keys = {}; snd.pause(); showOv("Paused", "<p>The game is paused.</p>", [["Resume", resume, true], ["New Game", newGame]]); } }
+        function resume() { snd.resume(); if (state === "paused") { ov.classList.remove("on"); state = "playing"; last = performance.now(); } root.focus(); }
         function gameOver() {
             state = "over"; cur = null; keys = {};
             const isBest = score > best0; if (isBest) { setBest(score); best0 = score; }
@@ -251,7 +328,7 @@
         let drop = null;
         function closeMenu() { if (drop) { drop.remove(); drop = null; } menu.querySelectorAll("span").forEach((s) => s.classList.remove("on")); }
         const MENUS = {
-            game: [["New Game", "F2", () => newGame()], ["Pause", "P", () => { if (state === "paused") resume(); else pause(); }], null, ["Exit", "", () => win.close()]],
+            game: [["New Game", "F2", () => newGame()], [() => "Music: " + (snd.isOn() ? "On" : "Off"), "", () => { const on = snd.toggle(); if (on && musicStarted) tetrisMusic(snd); }], ["Pause", "P", () => { if (state === "paused") resume(); else pause(); }], null, ["Exit", "", () => win.close()]],
             help: [["How to Play", "", howTo], null, ["About Tetris", "", about]]
         };
         menu.querySelectorAll("span").forEach((s) => s.addEventListener("mousedown", (e) => {
@@ -259,7 +336,7 @@
             s.classList.add("on"); drop = document.createElement("div"); drop.className = "tt-drop"; drop.style.left = s.offsetLeft + "px";
             MENUS[s.dataset.m].forEach((it) => {
                 if (!it) { drop.appendChild(document.createElement("hr")); return; }
-                const d = document.createElement("div"); d.innerHTML = "<span>" + it[0] + "</span><span>" + it[1] + "</span>";
+                const d = document.createElement("div"); d.innerHTML = "<span>" + (typeof it[0] === "function" ? it[0]() : it[0]) + "</span><span>" + it[1] + "</span>";
                 d.addEventListener("mousedown", (ev) => { ev.stopPropagation(); closeMenu(); it[2](); root.focus(); });
                 drop.appendChild(d);
             });
@@ -342,7 +419,7 @@
             const dt = Math.min(100, t - last); last = t;
             update(dt); draw(); rafId = requestAnimationFrame(frame);
         }
-        if (win && win.o) win.o.onClose = () => { cancelAnimationFrame(rafId); if (score > best0) setBest(score); };
+        if (win && win.o) win.o.onClose = () => { cancelAnimationFrame(rafId); snd.close(); if (score > best0) setBest(score); };
         board = empty(); score = 0; lines = 0; level = START_LEVEL; bag = []; queue = [nextType(), nextType(), nextType()];
         showStart(); rafId = requestAnimationFrame(frame);
         setTimeout(() => root.focus(), 50);

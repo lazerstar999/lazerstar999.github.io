@@ -78,7 +78,7 @@
         { key: "tetris",      label: "Tetris",           src: "../PNG/tetris.png", scale: 1.4 },
         { key: "minesweeper", label: "Minesweeper",      src: "../PNG/mine.png", scale: 1.0, win: { width: 320, height: 400 } },
         { key: "blackjack",   label: "Blackjack",        src: "../PNG/bj.png", scale: 1.0, win: { width: 680, height: 480 } },
-        { key: "bonzi",       label: "BonziBUDDY",       src: "../PNG/bonzi_buddy.png", right: true }
+        { key: "bonzi",       label: "BonziBUDDY",       src: "../PNG/bonzi.png", right: true, sound: "../AUDIO/notready.wav", peek: "../PNG/defbonzi.gif", speech: true, noWindow: true }
     ];
 
     const host = document.createElement("div");
@@ -124,6 +124,80 @@
         else run();
     }
 
+    // ---- voice line + a character that slides up from the bottom of the screen, talks, then slides back down ----
+    // tweak these three numbers to change how he looks
+    const PEEK_HEIGHT = 250;   // full height of the gif in pixels
+    const PEEK_SHOW   = 0.55;  // how much of him shows (0.5 = top half)
+    const TASKBAR_H   = 30;    // height of the taskbar he pops up from behind
+    const PEEK_RIGHT  = 40;    // distance from the right edge of the screen
+    const SLIDE_MS    = 650;
+
+    const SPEECH = (u) => "Hello there " + u + " ! I am not ready yet. Luke is creating me, see you soon !";
+
+    // the classic cartoon speech balloon (pale yellow, black outline, tail pointing at him)
+    function makeBubble(text) {
+        const b = document.createElement("div");
+        b.style.cssText = "position:fixed;right:" + (PEEK_RIGHT + 30) + "px;bottom:" + (TASKBAR_H + Math.round(PEEK_HEIGHT * PEEK_SHOW) + 14) + "px;width:230px;box-sizing:border-box;padding:10px 12px;" +
+            "background:#ffffe1;border:2px solid #000;border-radius:14px;color:#000;font:bold 14px 'Comic Sans MS','Comic Sans',Chalkboard,cursive;line-height:1.25;text-align:center;" +
+            "z-index:901;pointer-events:none;opacity:0;transform:scale(.7);transform-origin:80% 100%;transition:opacity .2s, transform .25s cubic-bezier(.2,1.4,.4,1);";
+        b.textContent = text;
+        const tail = document.createElement("div");   // black triangle with a yellow one on top = outlined tail
+        tail.style.cssText = "position:absolute;right:38px;bottom:-16px;width:0;height:0;border-left:4px solid transparent;border-right:20px solid transparent;border-top:16px solid #000;";
+        const tail2 = document.createElement("div");
+        tail2.style.cssText = "position:absolute;right:41px;bottom:-11px;width:0;height:0;border-left:2px solid transparent;border-right:14px solid transparent;border-top:12px solid #ffffe1;";
+        b.appendChild(tail); b.appendChild(tail2);
+        return b;
+    }
+
+    let voice = null, busyVoice = false;
+    function playVoice(def) {
+        if (busyVoice) return;              // can't be clicked again until he has finished and gone back down
+        busyVoice = true;
+
+        let wrap = null, img = null;
+        if (def.peek) {
+            wrap = document.createElement("div");
+            wrap.style.cssText = "position:fixed;right:" + PEEK_RIGHT + "px;bottom:" + TASKBAR_H + "px;height:" + Math.round(PEEK_HEIGHT * PEEK_SHOW) + "px;overflow:hidden;z-index:900;pointer-events:none;";
+            img = document.createElement("img");
+            img.src = def.peek; img.alt = ""; img.draggable = false;
+            img.style.cssText = "display:block;height:" + PEEK_HEIGHT + "px;width:auto;transform:translateY(100%);transition:transform " + SLIDE_MS + "ms cubic-bezier(.2,.9,.3,1.1);";
+            wrap.appendChild(img);
+            document.body.appendChild(wrap);
+            void img.offsetHeight;          // start position is applied before the slide begins
+            img.style.transform = "translateY(0)";
+        }
+
+        let bubble = null;
+        if (def.speech) {
+            setTimeout(() => {
+                if (!busyVoice) return;
+                bubble = makeBubble(SPEECH("User")); document.body.appendChild(bubble);
+                void bubble.offsetHeight; bubble.style.opacity = "1"; bubble.style.transform = "scale(1)";
+            }, SLIDE_MS * 0.9);
+        }
+
+        let finished = false;
+        const finish = () => {
+            if (finished) return; finished = true;
+            if (bubble) { const bb = bubble; bb.style.opacity = "0"; bb.style.transform = "scale(.7)"; setTimeout(() => bb.remove(), 300); }
+            if (!wrap) { busyVoice = false; return; }
+            img.style.transition = "transform " + SLIDE_MS + "ms ease-in";
+            img.style.transform = "translateY(100%)";
+            setTimeout(() => { wrap.remove(); busyVoice = false; }, SLIDE_MS + 50);
+        };
+
+        try {
+            voice = new Audio(def.sound);
+            voice.addEventListener("ended", finish);
+            voice.addEventListener("error", () => setTimeout(finish, 1500));
+            // starts once he is mostly up
+            setTimeout(() => {
+                const p = voice.play();
+                if (p && p.catch) p.catch((err) => { console.warn("Could not play " + def.sound + ":", err.message); setTimeout(finish, 1500); });
+            }, def.peek ? SLIDE_MS * 0.6 : 0);
+        } catch (e) { console.warn("Sound error:", e); finish(); }
+    }
+
     ICONS.forEach((def) => {
         const el = document.createElement("div");
         el.className = "di";
@@ -139,9 +213,10 @@
         el.addEventListener("pointerdown", (e) => {
             if (e.button === 0 || e.button === 2) select(el);
         });
-        el.addEventListener("dblclick", () => openApp(def));
+        if (def.sound) el.addEventListener("click", () => playVoice(def));
+        el.addEventListener("dblclick", () => { if (!def.noWindow) openApp(def); });
         el.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") openApp(def);
+            if (e.key === "Enter") { if (def.sound) playVoice(def); if (!def.noWindow) openApp(def); }
         });
         el.addEventListener("contextmenu", (e) => e.preventDefault());
 
