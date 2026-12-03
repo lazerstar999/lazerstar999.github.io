@@ -390,6 +390,40 @@
         if (!el.closest('[id*="start" i], [class*="start" i], [id*="menu" i], [class*="menu" i]')) return;
         e.stopPropagation(); e.preventDefault(); showRun();
     }, true);
+
+    // ======================== Start menu entry: "Command Prompt" under WordPad ========================
+    const CMD_LABEL = "Command Prompt";
+    const CMD_AFTER = "WordPad";            // the item it is placed under
+    function addStartItem() {
+        if (document.querySelector("[data-run-cmd], [data-app=\"cmd\"]")) return true;
+        let src = null;
+        document.querySelectorAll("li, a, div, span, td, p, button").forEach((el) => {
+            if (el.closest(".run-dlg, .run-cmd")) return;
+            if ((el.textContent || "").replace(/\s+/g, " ").trim() !== CMD_AFTER) return;
+            if (!el.closest('[id*="start" i], [class*="start" i], [id*="menu" i], [class*="menu" i]')) return;
+            if (!src || src.contains(el)) src = el;
+        });
+        if (!src) return false;
+        let row = src;                                  // climb to the whole row (icon + label)
+        while (row.parentElement && (row.parentElement.textContent || "").replace(/\s+/g, " ").trim() === CMD_AFTER && !/start|menu/i.test(row.parentElement.id + " " + row.parentElement.className)) row = row.parentElement;
+        const c = row.cloneNode(true);
+        c.setAttribute("data-run-cmd", "1"); c.removeAttribute("id"); c.removeAttribute("onclick");
+        c.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id")); c.querySelectorAll("[onclick]").forEach((n) => n.removeAttribute("onclick"));
+        const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let tn, done = false;
+        while ((tn = w.nextNode())) { if (tn.nodeValue.trim() === CMD_AFTER) { tn.nodeValue = tn.nodeValue.replace(CMD_AFTER, CMD_LABEL); done = true; } }
+        if (!done) return false;
+        const im = c.querySelector("img");
+        if (im) { im.removeAttribute("srcset"); im.src = CMDICON; im.alt = ""; }
+        else { const bg = [c].concat([].slice.call(c.querySelectorAll("*"))).filter((n) => /url\(/.test(getComputedStyle(n).backgroundImage))[0]; if (bg) { bg.style.backgroundImage = 'url("' + CMDICON + '")'; bg.style.backgroundSize = "contain"; bg.style.backgroundRepeat = "no-repeat"; } }
+        c.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); closeStart(); try { XPApps.open(CMD_KEYS[0]); } catch (er) { console.error("Run: could not open the Command Prompt:", er); } });
+        row.parentNode.insertBefore(c, row.nextSibling);
+        return true;
+    }
+    (function watch() {
+        let n = 0;
+        const t = setInterval(() => { if (addStartItem() || ++n > 100) clearInterval(t); }, 200);
+        new MutationObserver(() => { if (!document.querySelector("[data-run-cmd]")) addStartItem(); }).observe(document.body, { childList: true, subtree: true });
+    })();
     window.openRun = showRun;
 
     function registerAll() {

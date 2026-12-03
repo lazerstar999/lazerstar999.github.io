@@ -434,6 +434,7 @@ body {
 /* LEFT PANEL ICONS */
 .icon-paint      { transform: scale(1.4); }
 .icon-wordpad    { transform: scale(2.0); }
+.icon-cmd { transform: scale(2.0); }
 
 /* RIGHT PANEL ICONS */
 .icon-mydocs     { transform: scale(1.8); }

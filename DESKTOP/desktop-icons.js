@@ -75,13 +75,19 @@
         { key: "wordpad",     label: "WordPad",          src: "../PNG/icon_wordpad.png", scale: 2.0 },
         { key: "email",       label: "Outlook Express",  src: "../PNG/icon_email.png" },
         { key: "mypics",      label: "My Pictures",      src: "../PNG/icon_mypics.png" },
-        { key: "tetris",      label: "Tetris",           src: ART.tetris,      win: { width: 340, height: 460 } },
-        { key: "minesweeper", label: "Minesweeper",      src: ART.minesweeper, win: { width: 320, height: 400 } },
-        { key: "blackjack",   label: "Blackjack",        src: ART.blackjack,   win: { width: 680, height: 480 } }
+        { key: "tetris",      label: "Tetris",           src: "../PNG/tetris.png", scale: 1.4 },
+        { key: "minesweeper", label: "Minesweeper",      src: "../PNG/mine.png", scale: 1.0, win: { width: 320, height: 400 } },
+        { key: "blackjack",   label: "Blackjack",        src: "../PNG/bj.png", scale: 1.0, win: { width: 680, height: 480 } },
+        { key: "bonzi",       label: "BonziBUDDY",       src: "../PNG/bonzi_buddy.png", right: true }
     ];
 
     const host = document.createElement("div");
     host.className = "di-host";
+
+    // icons marked  right: true  sit in their own column at the top right of the desktop
+    const hostR = document.createElement("div");
+    hostR.className = "di-host";
+    hostR.style.cssText = "position:fixed;top:10px;right:10px;left:auto;bottom:auto;width:auto;height:auto;";
     let selected = null;
 
     function select(el) {
@@ -139,7 +145,7 @@
         });
         el.addEventListener("contextmenu", (e) => e.preventDefault());
 
-        host.appendChild(el);
+        (def.right ? hostR : host).appendChild(el);
     });
 
     // clicking anywhere that is not an icon deselects
@@ -148,5 +154,6 @@
     });
 
     document.body.appendChild(host);
+    document.body.appendChild(hostR);
 
 })();
